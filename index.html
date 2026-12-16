@@ -27,7 +27,7 @@ button{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-.app{position:relative;height:100dvh;max-width:480px;margin:0 auto;overflow:hidden;background:#000}
+.app{position:fixed;top:0;right:0;bottom:0;left:0;max-width:480px;margin:0 auto;overflow:hidden;background:#000}
 .aura{position:absolute;inset:-20% -30% auto;height:70%;z-index:0;pointer-events:none;background:radial-gradient(closest-side,rgba(255,255,255,var(--aura,.10)),transparent 70%);animation:breathe 7s ease-in-out infinite;will-change:opacity,transform}
 @keyframes breathe{0%,100%{opacity:.6;transform:translateY(0) scale(1)}50%{opacity:1;transform:translateY(12px) scale(1.04)}}
 .drift{position:absolute;width:260px;height:260px;border-radius:50%;z-index:0;pointer-events:none;background:radial-gradient(closest-side,rgba(255,255,255,.05),transparent);animation:drift 22s linear infinite;will-change:transform}
