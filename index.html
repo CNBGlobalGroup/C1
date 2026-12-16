@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>C1</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="C1">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=1">
+<meta name="claude:search" content="แอปความมั่งคั่งส่วนตัวบนมือถือ อ่านตัวเลขสดจาก Google Sheet แสดง Net worth ระดับ เงินที่หายจากจุดสูงสุด งบใช้รายวัน อันดับเทียบคนรายได้เท่ากัน และเส้นทางสู่หนึ่งล้าน ธีมดำ ปัดซ้ายขวาเปลี่ยนหน้า คล้ายแดชบอร์ดการเงินแบบแอป">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--mut:#8C8C8C;--dim:#5E5E5E;--line:rgba(255,255,255,.08);--gold:#E9C77B}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none;-webkit-user-select:none;user-select:none;background:var(--bg);color:var(--ink);font:16px/1.5 Sarabun,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{position:relative;height:100dvh;max-width:480px;margin:0 auto;overflow:hidden;background:#000}
+.aura{position:absolute;inset:-20% -30% auto;height:70%;z-index:0;pointer-events:none;background:radial-gradient(closest-side,rgba(255,255,255,var(--aura,.10)),transparent 70%);animation:breathe 7s ease-in-out infinite;will-change:opacity,transform}
+@keyframes breathe{0%,100%{opacity:.6;transform:translateY(0) scale(1)}50%{opacity:1;transform:translateY(12px) scale(1.04)}}
+.drift{position:absolute;width:260px;height:260px;border-radius:50%;z-index:0;pointer-events:none;background:radial-gradient(closest-side,rgba(255,255,255,.05),transparent);animation:drift 22s linear infinite;will-change:transform}
+@keyframes drift{0%{transform:translate(-40px,420px)}50%{transform:translate(260px,520px)}100%{transform:translate(-40px,420px)}}
+.pager{position:relative;z-index:1;height:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.pager::-webkit-scrollbar{display:none}
+.scr{flex:0 0 100%;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 110px);display:flex;flex-direction:column;gap:14px;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:30px}
+.logo{font-size:19px;font-weight:800;letter-spacing:2px}
+.pill{border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:4px 10px;font-size:11.5px;font-weight:700;background:none}
+.lab{font-size:12px;font-weight:600;color:var(--mut)}
+.cap{font-size:10.5px;font-weight:700;letter-spacing:1.4px;color:var(--mut)}
+.g{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:14px}
+.big{font-weight:800;letter-spacing:-1.5px;line-height:1.02}
+.unit{font-size:12px;font-weight:600;color:var(--mut);letter-spacing:0}
+.sys{border-left:2px solid #fff;padding:3px 0 3px 12px;font-size:15.5px;font-weight:700;line-height:1.5;box-shadow:-6px 0 14px -10px #fff}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rows>div{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-top:1px solid #1E1E1E}
+.rows>div span:first-child{font-size:14px;color:#BDBDBD}
+.rows>div span:last-child{font-size:17px;font-weight:800}
+.rows .dim span{color:#6A6A6A!important}
+.track{height:5px;border-radius:99px;background:#1C1C1C;overflow:hidden;position:relative}
+.fill{height:100%;width:0;border-radius:99px;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.55);transition:width 1.2s cubic-bezier(.2,.8,.2,1);position:relative;overflow:hidden}
+.fill.sh::after{content:"";position:absolute;inset:0 auto 0 0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);animation:sweep 3.2s 1.4s infinite;transform:translateX(-120%)}
+@keyframes sweep{0%{transform:translateX(-120%)}55%,100%{transform:translateX(320%)}}
+.in .fill{width:var(--w)}
+.hatch{display:flex;height:10px;gap:2px}
+.hatch b{background:#fff;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.hatch i{flex:1;background:repeating-linear-gradient(135deg,#2A2A2A 0 3px,#000 3px 6px)}
+.in .hatch b{width:var(--w)}
+.rise{opacity:0;transform:translateY(10px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.in .rise{opacity:1;transform:none}
+.in .rise:nth-child(2){transition-delay:.06s}.in .rise:nth-child(3){transition-delay:.12s}.in .rise:nth-child(4){transition-delay:.18s}.in .rise:nth-child(5){transition-delay:.24s}.in .rise:nth-child(6){transition-delay:.3s}.in .rise:nth-child(7){transition-delay:.36s}.in .rise:nth-child(8){transition-delay:.42s}
+.sk{color:transparent!important;background:linear-gradient(90deg,#141414,#222,#141414);background-size:200% 100%;animation:sk 1.4s linear infinite;border-radius:6px}
+@keyframes sk{to{background-position:-200% 0}}
+nav{position:absolute;z-index:5;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);height:60px;border-radius:22px;display:flex;background:rgba(20,20,20,.82);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+nav button{flex:1;border:0;background:none;font-size:11.5px;font-weight:600;color:#5E5E5E;padding-top:10px;transition:color .3s}
+nav button i{display:block;width:5px;height:5px;border-radius:50%;margin:0 auto 7px;background:transparent;transition:background .3s,box-shadow .3s}
+nav button[aria-current=true]{color:#fff;font-weight:800}
+nav button[aria-current=true] i{background:#fff;box-shadow:0 0 10px #fff}
+nav button:focus-visible,.pill:focus-visible,.btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.status{position:absolute;z-index:6;left:20px;right:20px;top:calc(env(safe-area-inset-top) + 60px);display:none;padding:12px 14px;border-radius:12px;background:#141414;border:1px solid #2A2A2A;font-size:14px;line-height:1.45}
+.status.on{display:block}
+.btn{margin-top:10px;border:0;border-radius:10px;background:#fff;color:#000;font-weight:800;padding:10px 14px;min-height:44px}
+.fresh{font-size:11px;color:#4A4A4A;text-align:center}
+</style>
+<div class="app" id="app">
+<div class="aura" id="aura"></div><div class="drift"></div>
+<div class="status" id="status" role="status"></div>
+<main class="pager" id="pager">
+
+<style>
+.ring{position:relative;width:268px;height:268px;margin:4px auto 0}
+.ring svg{position:absolute;inset:0}
+.ring .arc{transition:stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1)}
+.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tiles .g{padding:11px 12px}
+</style>
+<section class="scr" id="core" aria-label="Core">
+<div class="top"><div class="logo">C1</div><button type="button" class="pill" id="lvPill" aria-label="ดูหน้าเลื่อนระดับ"><span data-k="lvName">ระดับ</span></button></div>
+<div class="ring rise">
+<svg viewBox="0 0 268 268" aria-hidden="true"><defs><filter id="gl"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<circle cx="134" cy="134" r="128" fill="none" stroke="#222" stroke-dasharray="2 5"/>
+<circle cx="134" cy="134" r="112" fill="none" stroke="#161616" stroke-width="10"/>
+<circle class="arc" id="ringArc" cx="134" cy="134" r="112" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" filter="url(#gl)" transform="rotate(-90 134 134)" stroke-dasharray="703.7" stroke-dashoffset="703.7"/></svg>
+<div class="mid"><div class="cap">NET WORTH</div>
+<div class="big num" style="font-size:46px;margin-top:4px;text-shadow:0 0 14px rgba(255,255,255,.18)" data-n="nw">—</div>
+<div style="font-size:13px;color:#BDBDBD;margin-top:6px">อีก <b class="num" data-n="toNext" style="color:#fff">—</b> บาท สู่<span data-k="nextLv">ระดับถัดไป</span></div>
+<div class="pill" style="margin-top:10px" data-k="nextEta">—</div></div></div>
+<div class="g rise"><div class="row"><span class="lab">เทียบจุดสูงสุด</span><span class="lab" data-k="peakLine">—</span></div>
+<div class="row" style="align-items:center;margin-top:7px"><div class="track" style="flex:1"><div class="fill" id="peakFill"></div></div><b class="num" style="font-size:15px" data-k="peakPct">—</b></div>
+<div style="font-size:12.5px;color:#9A9A9A;margin-top:6px" data-k="peakSub">—</div></div>
+<div class="tiles rise">
+<div class="g"><div class="lab">สำรองใช้</div><div class="big num" style="font-size:21px;margin-top:3px"><span data-n="runway" data-d="1">—</span><span class="unit"> เดือน</span></div></div>
+<div class="g"><div class="lab">งบวันนี้</div><div class="big num" style="font-size:21px;margin-top:3px"><span data-n="perDay">—</span><span class="unit"> บาท</span></div></div>
+<div class="g"><div class="lab">สู่ 1 ล้าน</div><div class="big num" style="font-size:21px;margin-top:3px"><span data-n="toMillion" data-d="1">—</span><span class="unit"> %</span></div></div></div>
+<div class="g rise row" style="align-items:center"><div><div class="lab">บิลถัดไป</div><div style="font-size:15px;font-weight:800;margin-top:2px" data-k="billName">—</div></div><span class="pill" data-k="billWhen">—</span></div>
+<div class="sys rise" data-k="sysCore">—</div>
+<div class="fresh" data-k="fresh"></div>
+</section>
+
+<section class="scr" id="loss" aria-label="Loss">
+<div class="top"><div class="logo">C1</div><span class="pill" data-k="belowDays">—</span></div>
+<div class="rise" style="margin-top:14px"><div class="lab" data-k="lossLabel">หายไปจากจุดสูงสุด</div>
+<div class="big num" style="font-size:64px;margin-top:8px;letter-spacing:-2.5px" data-n="loss" data-sign="1">—</div>
+<div style="font-size:16px;color:#BDBDBD;margin-top:10px" data-k="lossIncome">—</div></div>
+<div class="rise"><div class="hatch" id="lossHatch"><b></b><i></i></div>
+<div class="row" style="font-size:12px;color:#6A6A6A;margin-top:6px"><span data-k="keepPct">—</span><span data-k="gonePct">—</span></div></div>
+<div class="rows rise">
+<div class="dim"><span data-k="peakWhen">คุณ · จุดสูงสุด</span><span class="num" data-k="peakVal">—</span></div>
+<div><span>คุณ · วันนี้</span><span class="num" style="font-size:22px" data-k="nowVal">—</span></div>
+<div><span>อิสรภาพ (เดือน)</span><span class="num" data-k="freedom">—</span></div></div>
+<div class="rise" style="border:1px solid #fff;border-radius:4px;padding:14px"><div class="lab" style="color:#fff">ทางกลับ</div>
+<div class="row" style="margin-top:6px"><span style="font-size:15px">กลับถึงจุดเดิม</span><b class="num" style="font-size:20px" data-k="peakEta">—</b></div>
+<div style="font-size:12.5px;color:#8C8C8C;margin-top:4px" data-k="firstStep">—</div></div>
+<div class="sys rise" data-k="sysLoss">—</div>
+</section>
+
+<style>
+.gauge{position:relative;width:250px;height:150px;margin:0 auto}
+.gauge .arc{transition:stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1)}
+.gauge .mid{position:absolute;left:0;right:0;bottom:0;text-align:center}
+.cat{padding:10px 0;border-top:1px solid rgba(255,255,255,.06)}
+.cat:first-child{border-top:0}
+.cat .pair{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+.cat .track{height:4px}
+.cat .prev .fill{background:#4A4A4A;box-shadow:none}
+</style>
+<section class="scr" id="today" aria-label="Today">
+<div class="top"><div class="logo">C1</div><span class="pill" data-k="dayOf">—</span></div>
+<div class="gauge rise"><svg viewBox="0 0 250 150" aria-hidden="true"><path d="M21 132 A104 104 0 0 1 229 132" fill="none" stroke="#1C1C1C" stroke-width="12" stroke-linecap="round"/>
+<path class="arc" id="gaugeArc" d="M21 132 A104 104 0 0 1 229 132" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="filter:drop-shadow(0 0 6px rgba(255,255,255,.5))"/></svg>
+<div class="mid"><div class="lab">งบใช้ได้วันนี้</div><div class="big num" style="font-size:58px"><span data-n="perDay">—</span><span style="font-size:18px;color:#8C8C8C;letter-spacing:0"> บาท</span></div></div></div>
+<div style="text-align:center;font-size:13px;color:#9A9A9A;margin-top:-6px" class="rise" data-k="leftLine">—</div>
+<div class="g rise"><div class="row"><span class="lab" data-k="cycleName">รอบนี้</span><span class="num" style="font-size:13px"><b data-k="spent">—</b> <span style="color:#8C8C8C" data-k="budget"></span></span></div>
+<div class="track" style="margin-top:9px;height:6px"><div class="fill sh" id="spendFill"></div></div>
+<div class="row" style="font-size:12.5px;color:#9A9A9A;margin-top:7px"><span data-k="spentPct">—</span><span data-k="overDays">—</span></div></div>
+<div class="g rise" style="padding:4px 14px" id="cats"></div>
+<div class="g rise row" style="align-items:center"><div><div class="lab">บิลถัดไป</div><div style="font-size:16px;font-weight:800;margin-top:3px" data-k="billName">—</div><div style="font-size:12px;color:#8C8C8C;margin-top:2px" data-k="billDue">—</div></div>
+<div style="text-align:right"><div style="font-size:11.5px;color:#8C8C8C">อีก</div><div class="big num" style="font-size:26px"><span data-n="billDays">—</span><span class="unit" style="font-size:13px"> วัน</span></div></div></div>
+<div class="sys rise" data-k="sysToday">—</div>
+<div class="fresh" data-k="lastEntry"></div>
+</section>
+
+<style>
+.strip{display:flex;height:44px;gap:2px;align-items:flex-end}
+.strip i{flex:1;background:#151515;transition:background .5s}
+</style>
+<section class="scr" id="rank" aria-label="Rank">
+<div class="top"><div class="logo">C1</div><span class="pill" data-k="ageLv">—</span></div>
+<div class="rise" style="margin-top:10px"><div class="lab">สิ่งที่คุณประกาศไว้</div>
+<div class="big" style="font-size:44px;margin-top:6px;letter-spacing:-1px">TOP 1%</div>
+<div style="font-size:15px;color:#BDBDBD;margin-top:8px">ด้านเงินสำรอง คุณอยู่เหนือ <b class="num" style="color:#fff" data-k="beat">—</b> ของคนรายได้เท่ากัน</div></div>
+<div class="rise"><div class="strip" id="strip"></div>
+<div class="row" style="font-size:12px;color:#6A6A6A;margin-top:6px"><span>0%</span><span style="color:#fff" data-k="youAt">คุณ</span><span>TOP 1%</span></div></div>
+<div class="rise" style="border:1px solid #2A2A2A;border-radius:4px;padding:14px">
+<div class="big num" style="font-size:34px"><span data-n="ahead">—</span>%</div>
+<div style="font-size:14px;color:#BDBDBD;margin-top:2px">ของคนรายได้เท่าคุณ มีเงินสำรองมากกว่าคุณ</div>
+<div style="font-size:12.5px;color:#6A6A6A;margin-top:8px">วัดจากเงินสำรอง <span class="num" data-k="runwayTxt">—</span> เดือน</div></div>
+<div class="rows rise">
+<div><span>ต้องแซงคนรายได้เท่ากันอีก</span><span class="num" data-k="toTop">—</span></div>
+<div><span data-k="overLabel">ใช้เกินงบรายวัน รอบนี้</span><span class="num" data-k="overDays2">—</span></div>
+<div><span data-k="topCatLabel">หมวดที่เกินปกติมากสุด</span><span class="num" data-k="topCatDelta">—</span></div></div>
+<div class="sys rise" data-k="sysRank">—</div>
+</section>
+
+<style>
+.months{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;margin-top:8px}
+.months i{aspect-ratio:1;background:#1C1C1C;border:1px solid #262626;opacity:0;transform:scale(.6);transition:opacity .4s,transform .4s}
+.months i.now{background:#fff;border:0;box-shadow:0 0 10px rgba(255,255,255,.6)}
+.in .months i{opacity:1;transform:none}
+</style>
+<section class="scr" id="future" aria-label="Future">
+<div class="top"><div class="logo">C1</div><span class="pill" data-k="monthsLeft">—</span></div>
+<div class="rise" style="margin-top:8px"><div class="lab">ถ้ายังเป็นแบบนี้ คุณจะเสีย</div>
+<div class="big num" style="font-size:58px;margin-top:6px;letter-spacing:-2px"><span data-n="late" data-d="1">—</span> ปี</div>
+<div style="font-size:15px;color:#BDBDBD;margin-top:8px" data-k="lateLine">—</div></div>
+<div class="rise"><div class="lab">เวลาที่เหลือ · 1 ช่อง = 1 เดือน</div><div class="months" id="months"></div></div>
+<div class="g rise" style="border-color:rgba(255,255,255,.35)"><div class="row" style="align-items:center"><span class="lab" style="color:#fff" data-k="planALab">แผน A</span><span class="pill" style="background:#fff;color:#000;border-color:#fff" data-k="planAAge">—</span></div>
+<div class="row" style="margin-top:6px"><span class="big num" style="font-size:26px" data-k="goal">—</span><span style="font-size:12.5px;color:#9A9A9A" data-k="ontime">—</span></div>
+<div class="track" style="margin-top:8px"><div class="fill sh" style="--w:100%"></div></div></div>
+<div class="g rise"><div class="row" style="align-items:center"><span class="lab">แผน B · ลงทุนเท่าเดิม</span><span class="pill" style="color:#8C8C8C" data-k="gap">—</span></div>
+<div class="row" style="margin-top:6px"><span class="big num" style="font-size:22px;color:#9A9A9A" data-n="planB">—</span><span style="font-size:12.5px;color:#7A7A7A" data-k="planBPct">—</span></div>
+<div class="track" style="margin-top:8px"><div class="fill" id="planBFill" style="background:#6A6A6A;box-shadow:none"></div></div></div>
+<div class="sys rise">ช่องที่ผ่านไปแล้ว ซื้อคืนไม่ได้</div>
+</section>
+</main>
+
+<nav id="nav" aria-label="หน้า"></nav>
+
+<style>
+.lvup{position:absolute;inset:0;z-index:20;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;overflow:hidden}
+.lvup.on{display:flex}
+.lvup .glow{position:absolute;left:-30%;right:-30%;top:5%;height:70%;background:radial-gradient(closest-side,rgba(233,199,123,.25),transparent 70%);animation:breathe 6s ease-in-out infinite}
+.lvup .p{position:absolute;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);animation:rise 7s linear infinite;opacity:0}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-560px);opacity:0}}
+.lvup .n{font-size:128px;font-weight:800;line-height:1;background:linear-gradient(180deg,#FFF6DC,var(--gold) 55%,#9C7A35);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px rgba(233,199,123,.35));animation:pop 1s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}
+.lvup ul{list-style:none;margin:22px 0 0;padding:6px 16px;width:100%;border:1px solid rgba(233,199,123,.25);border-radius:14px;background:rgba(255,255,255,.04)}
+.lvup li{padding:9px 0;border-top:1px solid rgba(255,255,255,.06);font-size:14.5px}
+.lvup li:first-child{border:0}
+.lvup li::before{content:"◆ ";color:var(--gold)}
+</style>
+<div class="lvup" id="lvup" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
+<div class="glow"></div><div id="lvDust"></div>
+<div style="position:relative;text-align:center;width:100%">
+<div class="lab" style="color:var(--gold)" id="lvTag">ขึ้นระดับ</div>
+<div class="n" id="lvNum">4</div>
+<div id="lvTitle" style="font-size:26px;font-weight:800;letter-spacing:6px">INVESTOR</div>
+<div class="num" style="font-size:14px;color:#BFA66A;margin-top:6px" id="lvAt">—</div>
+<ul id="lvList"></ul>
+<div class="sys" style="text-align:left;margin-top:20px" id="lvSys">คุณทำได้ตามที่พูดไว้</div>
+<button type="button" class="btn" id="lvClose" style="width:100%;margin-top:22px">ไปต่อ</button></div></div>
+</div>
+
+<script>
+{
+const TABS=[['core','Core'],['loss','Loss'],['today','Today'],['rank','Rank'],['future','Future']];
+const LV=[[0,1,'SAVER'],[50000,2,'STARTER'],[100000,3,'BUILDER'],[200000,4,'INVESTOR'],[300000,5,'BUILDER II']];
+const MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const CAT={Transport:'ค่าเดินทาง','7-11':'ค่า 7-11',Delivery:'ค่าเดลิเวอรี',Food:'ค่าอาหาร',Coffee:'ค่ากาแฟและขนม',Shop:'ค่าช้อปปิ้ง',Health:'ค่าสุขภาพ',Donate:'ค่าทำบุญ'};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id), pager=$('pager'), nav=$('nav');
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const raw={m:null,w:null,e:null}, stamp={};
+let played=new Set(), cur=0, model=null;
+
+/* ---------- helpers ---------- */
+const N=s=>{if(s==null)return NaN;const v=parseFloat(String(s).replace(/[,%\s]/g,'').replace('−','-'));return v};
+const fmt=(v,d=0)=>isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const thDate=(d,y=true)=>d?`${d.getDate()} ${MON[d.getMonth()]}${y?' '+(d.getFullYear()+543):''}`:'—';
+const thMonY=d=>d?`${MON[d.getMonth()]} ${d.getFullYear()+543}`:'—';
+const mdy=s=>{const m=String(s||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?new Date(+m[3],+m[1]-1,+m[2]):null};
+const dmy=s=>{const m=String(s||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?new Date(+m[3],+m[2]-1,+m[1]):null};
+const iso=s=>{const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const days=(a,b)=>Math.round((b-a)/864e5);
+const kv=rows=>{const o={};(rows||[]).forEach(r=>{if(r&&r[0])o[String(r[0]).trim()]=r[1]});return o};
+const set=(k,v)=>document.querySelectorAll(`[data-k="${k}"]`).forEach(el=>{el.textContent=v;el.classList.remove('sk')});
+
+/* ---------- model from sheet ---------- */
+function build(){
+  if(!raw.m||!raw.w)return null;
+  const m=kv(raw.m), w=kv(raw.w), E=raw.e||[];
+  const today=iso(w.today)||new Date();
+  const nw=N(m.nw_head), peak=N(m.peak), loss=N(m.loss), lossPct=N(m.loss_pct);
+  const lv=[...LV].reverse().find(l=>nw>=l[0])||LV[0], nextLv=LV.find(l=>l[0]>nw);
+  const nextAt=N(m.ms_next)||(nextLv?nextLv[0]:NaN);
+  const lvStart=lv[0], span=(nextAt-lvStart)||1;
+  const peakDate=mdy(m.peak_date), msEta=mdy(m.ms_eta), peakEta=mdy(m.peak_eta), g1date=mdy(m.goal1_date);
+  const birth=String(m.birth||'').match(/^(\d{1,2})\/(\d{4})$/); const bd=birth?new Date(+birth[2],+birth[1]-1,1):null;
+  const ageNow=N(m.age), goal1=N(m.goal1), income=N(m.income_year)/12, living=N(m.living_cost);
+  // events (Web D:F)
+  const ev=(raw.w||[]).slice(1).map(r=>({d:iso(r[3]),label:r[4],amt:N(r[5])})).filter(x=>x.d&&x.label);
+  const bill=ev.filter(x=>/บิล/.test(x.label)&&x.d>=today).sort((a,b)=>a.d-b.d)[0]||null;
+  // Expends
+  const cell=(r,c)=>(E[r]||[])[c];
+  const left=N(cell(1,2)), perDay=N(cell(1,3))||N(w.per_day), spent=N(cell(1,5)), budget=N(cell(1,7));
+  const overTxt=String(cell(1,11)||''), over=N(overTxt), overCap=String(cell(0,11)||'').match(/[\d.]+/);
+  const cycleTxt=String(cell(3,10)||'');
+  const cats=[];
+  for(let r=5;r<40;r++){const t=cell(r,14);if(!t||/GROSS|Top-ups|NET/.test(t))break;const s=N(cell(r,15)),dl=N(String(cell(r,16)||'').replace('+',''));if(isFinite(s))cats.push({t,s,d:isFinite(dl)?dl:0,u:isFinite(dl)?s-dl:NaN})}
+  let last=null;for(let r=4;r<E.length;r++){const d=dmy(cell(r,0));if(d)last=d}
+  const cycleDays=N(w.cycle_days), daysLeft=N(w.days_left);
+  return {today,nw,peak,loss,lossPct,lv,nextLv,nextAt,toNext:nextAt-nw,lvProg:Math.max(0,Math.min(1,(nw-lvStart)/span)),
+    peakRatio:N(m.peak_ratio),peakDate,msEta,peakEta,belowDays:peakDate&&loss<0?days(peakDate,today):0,
+    runway:N(m.runway),beat:N(m.peer_beat),perDay,left,spent,budget,over,overCap:overCap?Math.round(+overCap[0]):NaN,
+    cycleTxt,cycleDays,daysLeft,dayOf:cycleDays-daysLeft+1,cats,last,bill,
+    toMillion:N(m.g_inv_now)/goal1*100,incomeMonths:income?-loss/income:NaN,
+    freeNow:N(m.freedom_months),freePeak:living?peak/living:NaN,
+    goal1,g1date,ageGoal:bd&&g1date?Math.round((g1date-bd)/31557600000):30,ageNow,
+    nGoal:N(m.n_goal1),planAt:N(m.plan_at_goal1),gap:N(m.gap_goal1),late:N(m.late1),planAge:N(m.plan_age1),extra:N(m.extra_needed),ontime:N(m.ontime_pmt)};
+}
+
+/* ---------- render ---------- */
+function count(el,to){
+  const d=+el.dataset.d||0, sign=el.dataset.sign, f=v=>(sign&&v<0?'−':'')+fmt(Math.abs(v),d);
+  const from=isFinite(+el.dataset.v)?+el.dataset.v:0; el.dataset.v=to; el.classList.remove('sk');
+  if(!isFinite(to)){el.textContent='—';return}
+  if(reduce||from===to){el.textContent=f(to);return}
+  const t0=performance.now(),dur=1100;
+  const step=t=>{let k=Math.min(1,(t-t0)/dur);k=1-Math.pow(1-k,4);el.textContent=f(from+(to-from)*k);if(k<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+function nums(scope,vals){scope.querySelectorAll('[data-n]').forEach(el=>{const v=vals[el.dataset.n];if(v!==undefined)count(el,v)})}
+function render(M){
+  model=M; if(!M)return;
+  const nextName=M.nextLv?`ระดับ ${M.nextLv[1]}`:'ระดับถัดไป';
+  set('lvName',`ระดับ ${M.lv[1]} · ${M.lv[2]}`); set('nextLv',nextName);
+  set('nextEta',M.msEta?`คาดว่า ${thMonY(M.msEta)}`:'—');
+  set('peakLine',`${fmt(M.peak)} · ${thMonY(M.peakDate)}`); set('peakPct',fmt(M.peakRatio*100)+'%');
+  set('peakSub',M.loss<0?`ต่ำกว่าจุดสูงสุด ${fmt(-M.loss)} บาท · มา ${M.belowDays} วันแล้ว`:'คุณอยู่ที่จุดสูงสุด');
+  const bn=M.bill?`${M.bill.label.replace(/^บิล\s*/,'')} ${fmt(M.bill.amt)} บาท`:'ไม่มีบิลค้าง', bd=M.bill?days(M.today,M.bill.d):NaN;
+  set('billName',bn); set('billWhen',M.bill?`อีก ${bd} วัน · ${thDate(M.bill.d,false)}`:'—'); set('billDue',M.bill?`ครบกำหนด ${thDate(M.bill.d,false)}`:'');
+  set('sysCore',M.toNext>0?`${fmt(M.toNext)} บาท คือสิ่งเดียวที่กั้นคุณกับ${nextName}`:`คุณผ่าน${nextName}แล้ว`);
+  // loss
+  set('belowDays',M.loss<0?`ต่ำกว่าจุดสูงสุด ${M.belowDays} วัน`:'อยู่ที่จุดสูงสุด');
+  set('lossLabel',M.loss<0?'หายไปจากจุดสูงสุด':'ห่างจากจุดสูงสุด');
+  set('lossIncome',isFinite(M.incomeMonths)&&M.loss<0?`เท่ากับรายได้ของคุณ ${fmt(M.incomeMonths,1)} เดือน`:'');
+  set('keepPct',`เหลืออยู่ ${fmt(M.peakRatio*100)}%`); set('gonePct',`หายไป ${fmt(100-M.peakRatio*100)}%`);
+  set('peakWhen',`คุณ · ${thMonY(M.peakDate)}`); set('peakVal',fmt(M.peak)); set('nowVal',fmt(M.nw));
+  set('freedom',`${fmt(M.freePeak,1)} → ${fmt(M.freeNow,1)}`); set('peakEta',thMonY(M.peakEta));
+  set('firstStep',`ด่านแรก ${fmt(M.nextAt)} · อีก ${fmt(M.toNext)} บาท · ${thMonY(M.msEta)}`);
+  set('sysLoss',M.loss<0?`คุณทำงาน ${fmt(M.incomeMonths,1)} เดือน เพื่อเงินก้อนที่หายไปนี้`:'ทุกบาทจากนี้คือจุดสูงสุดใหม่');
+  // today
+  set('dayOf',`วันที่ ${M.dayOf} จาก ${M.cycleDays} ของรอบ`);
+  set('leftLine',`คงเหลือ ${fmt(M.left)} บาท สำหรับ ${M.daysLeft} วัน`);
+  set('cycleName',`รอบนี้ · ${M.cycleTxt.replace(/(\d+)\/(\d+)/g,(a,d,mo)=>`${d} ${MON[mo-1]}`)}`);
+  set('spent',fmt(M.spent)); set('budget',`/ ${fmt(M.budget)}`);
+  set('spentPct',`ใช้ไปแล้ว ${fmt(M.spent/M.budget*100)}%`);
+  set('overDays',isFinite(M.over)?`ใช้เกินวันละ ${fmt(M.overCap)} บาท มา ${M.over} วัน`:'');
+  const shown=M.cats.filter(c=>c.s>0).sort((a,b)=>b.d-a.d).slice(0,3), mx=Math.max(1,...shown.map(c=>Math.max(c.s,c.u||0)));
+  const catBox=$('cats'); catBox.textContent='';
+  shown.forEach(c=>{const d=document.createElement('div');d.className='cat';
+    d.innerHTML=`<div class="row"><b style="font-size:14.5px"></b><span class="num" style="font-size:14px"><b></b> <span style="font-size:12px;color:#8C8C8C"></span></span></div><div class="pair"><div class="track"><div class="fill" style="--w:${(c.s/mx*100).toFixed(1)}%"></div></div><div class="track prev"><div class="fill" style="--w:${(Math.max(0,c.u)/mx*100).toFixed(1)}%"></div></div></div>`;
+    const b=d.querySelectorAll('b');b[0].textContent=c.t;b[1].textContent=fmt(c.s);d.querySelector('.row span span').textContent=isFinite(c.u)?`ปกติ ${fmt(c.u)}`:'';catBox.appendChild(d)});
+  const top=shown[0];
+  const ratio=top&&top.u>0?top.s/top.u:NaN, cname=top?(CAT[top.t]||top.t):'';
+  set('sysToday',top&&top.d>0?(ratio>=1.5?`${cname}รอบนี้ ${ratio>=Math.round(ratio)?'':'เกือบ '}${Math.round(ratio)} เท่าของปกติ`:`${cname}รอบนี้ สูงกว่าปกติ ${fmt(top.d)} บาท`):'รอบนี้ไม่มีหมวดไหนเกินปกติ');
+  set('lastEntry',M.last?`อัปเดตจากชีต · รายการล่าสุด ${thDate(M.last,false)}`:'');
+  // rank
+  set('ageLv',`อายุ ${Math.floor(M.ageNow)} · ระดับ ${M.lv[1]}`); set('beat',fmt(M.beat*100)+'%'); set('youAt',`คุณ · ${fmt(M.beat*100)}%`);
+  set('runwayTxt',fmt(M.runway,1)); set('toTop',fmt(99-M.beat*100)+'%');
+  set('overLabel',`ใช้เกินวันละ ${fmt(M.overCap)} บาท รอบนี้`); set('overDays2',isFinite(M.over)?`${M.over} วัน`:'—');
+  set('topCatLabel',top?`${top.t} เกินจากปกติ`:'หมวดที่เกินปกติ'); set('topCatDelta',top?`+${fmt(top.d)}`:'—');
+  set('sysRank',`คุณบอกว่าจะเป็น TOP 1% · วันนี้ยังมีคนอีก ${fmt(100-M.beat*100)}% อยู่ข้างหน้า`);
+  const st=$('strip');if(!st.children.length)for(let i=0;i<100;i++){const e=document.createElement('i');e.style.height=(14+i*.3)+'px';st.appendChild(e)}
+  [...st.children].forEach((e,i)=>{const you=i===Math.round(M.beat*100)-1;e.style.background=you?'#fff':i<M.beat*100?'#3A3A3A':'#151515';e.style.height=you?'44px':(14+i*.3)+'px'});
+  // future
+  set('monthsLeft',`อีก ${M.nGoal} เดือนถึงอายุ ${M.ageGoal}`);
+  set('lateLine',`ถึง ${fmt(M.goal1)} ตอนอายุ ${fmt(M.planAge,1)} แทนที่จะเป็น ${M.ageGoal}`);
+  set('planALab',`แผน A · ลงทุนเพิ่มเดือนละ ${fmt(M.extra)}`); set('planAAge',`ถึงเป้าตอนอายุ ${M.ageGoal}`);
+  set('goal',fmt(M.goal1)); set('ontime',`รวมเดือนละ ${fmt(M.ontime)} บาท`);
+  set('gap',`ขาด ${fmt(M.gap)}`); set('planBPct',`${fmt(M.planAt/M.goal1*100)}% ของเป้าหมาย`);
+  const mo=$('months');if(mo.children.length!==M.nGoal){mo.textContent='';for(let i=0;i<M.nGoal;i++){const e=document.createElement('i');if(i===0)e.className='now';e.style.transitionDelay=(i*12)+'ms';mo.appendChild(e)}}
+  // geometry
+  $('peakFill').style.setProperty('--w',(M.peakRatio*100).toFixed(1)+'%');
+  $('lossHatch').querySelector('b').style.setProperty('--w',(M.peakRatio*100).toFixed(1)+'%');
+  $('spendFill').style.setProperty('--w',Math.min(100,M.spent/M.budget*100).toFixed(1)+'%');
+  $('planBFill').style.setProperty('--w',(M.planAt/M.goal1*100).toFixed(1)+'%');
+  document.documentElement.style.setProperty('--aura',(0.05+0.09*Math.max(0,Math.min(1,M.peakRatio))).toFixed(3));
+  played.forEach(i=>play(i,true)); play(cur);
+  checkLevel(M);
+}
+function play(i,again){
+  const s=pager.querySelectorAll('section')[i];if(!s||!model)return;
+  if(!again&&played.has(i))return; played.add(i);
+  s.classList.add('in');
+  const M=model, vals={nw:M.nw,toNext:M.toNext,runway:M.runway,perDay:M.perDay,toMillion:M.toMillion,loss:M.loss,billDays:M.bill?days(M.today,M.bill.d):NaN,ahead:100-M.beat*100,late:M.late,planB:M.planAt};
+  nums(s,vals);
+  if(s.id==='core'){const c=703.7;$('ringArc').style.strokeDashoffset=(c*(1-M.lvProg)).toFixed(1)}
+  if(s.id==='today'){const c=326.7;$('gaugeArc').style.strokeDashoffset=(c*(1-Math.min(1,M.spent/M.budget))).toFixed(1)}
+}
+
+/* ---------- level up ---------- */
+const LVPERKS=n=>[`สถานะ ${(LV.find(l=>l[1]===n)||[])[2]||'ระดับ '+n}`,'วงแหวนหน้า Core เริ่มรอบใหม่',`ด่านต่อไป ${fmt(((LV.find(l=>l[1]===n+1)||[])[0])||NaN)}`];
+function showLevel(n,preview){
+  const L=LV.find(l=>l[1]===n)||[NaN,n,'ระดับ '+n];
+  $('lvNum').textContent=n; $('lvTitle').textContent=L[2]; $('lvAt').textContent=`Net worth ${fmt(L[0])} บาท`;
+  $('lvTag').textContent=preview?`ตัวอย่าง · จะขึ้นเมื่อ Net worth ถึง ${fmt(L[0])}`:'ขึ้นระดับ';
+  $('lvSys').textContent=preview?`อีก ${fmt(model.toNext)} บาท`:'คุณทำได้ตามที่พูดไว้';
+  const ul=$('lvList');ul.textContent='';LVPERKS(n).forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
+  const dust=$('lvDust');if(!dust.children.length)for(let i=0;i<16;i++){const p=document.createElement('i');p.className='p';const s=2+Math.random()*3;Object.assign(p.style,{left:Math.random()*100+'%',top:(60+Math.random()*40)+'%',width:s+'px',height:s+'px',animationDelay:-(Math.random()*7)+'s'});dust.appendChild(p)}
+  $('lvup').classList.add('on'); $('lvClose').focus();
+}
+function checkLevel(M){const prev=store.get('c1.level');if(prev&&M.lv[1]>prev)showLevel(M.lv[1],false);store.set('c1.level',M.lv[1])}
+$('lvClose').onclick=()=>$('lvup').classList.remove('on');
+$('lvPill').onclick=()=>{if(model&&model.nextLv)showLevel(model.nextLv[1],true)};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('lvup').classList.remove('on')});
+
+/* ---------- pager + nav ---------- */
+nav.innerHTML=TABS.map(([id,l],i)=>`<button type="button" data-i="${i}" aria-current="${i===0}"><i></i>${l}</button>`).join('');
+const go=(i,smooth=true)=>pager.scrollTo({left:i*pager.clientWidth,behavior:smooth&&!reduce?'smooth':'auto'});
+nav.onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+let st;pager.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const i=Math.round(pager.scrollLeft/pager.clientWidth);if(i!==cur){cur=i;nav.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',j===i));play(i)}},80)},{passive:true});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(Math.min(4,cur+1));if(e.key==='ArrowLeft')go(Math.max(0,cur-1))});
+addEventListener('resize',()=>go(cur,false));
+
+/* ---------- data (Google Apps Script endpoint) ---------- */
+function status(msg,btn){const s=$('status');s.textContent='';if(!msg){s.classList.remove('on');return}const p=document.createElement('div');p.textContent=msg;s.appendChild(p);if(btn){const b=document.createElement('button');b.className='btn';b.type='button';b.textContent=btn.t;b.onclick=btn.f;s.appendChild(b)}s.classList.add('on')}
+function fresh(t){if(!t)return;const d=new Date(t);set('fresh',`ข้อมูลจากชีต ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} น. · แตะเพื่ออัปเดต`)}
+const KEY='c1.src';
+{const h=decodeURIComponent(location.hash.slice(1)).trim();if(/^[A-Za-z0-9_-]{30,}$/.test(h)){store.set(KEY,h);try{history.replaceState(null,'',location.pathname)}catch(e){}}}
+const src=store.get(KEY);
+const snap=store.get('c1.snap');
+if(snap&&snap.m&&snap.w){Object.assign(raw,snap);render(build());fresh(snap.at)}
+else document.querySelectorAll('[data-n],[data-k]').forEach(el=>el.classList.add('sk'));
+let busy=false,last=0;
+async function load(manual){
+  if(!src){status('ยังไม่ได้เชื่อมชีต เปิดลิงก์ C1 ที่มี # ต่อท้ายหนึ่งครั้ง แล้วแอปจะจำไว้');return}
+  if(busy)return;busy=true;
+  try{
+    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
+    const r=await fetch(`https://script.google.com/macros/s/${encodeURIComponent(src)}/exec?t=${Date.now()}`,{cache:'no-store',signal:ctl.signal});
+    clearTimeout(to);
+    const txt=await r.text();let j;try{j=JSON.parse(txt)}catch(e){throw {code:'auth'}}
+    if(j.error)throw {code:'script',msg:j.error};
+    if(!j.m||!j.w)throw {code:'shape'};
+    raw.m=j.m;raw.w=j.w;raw.e=j.e||raw.e;raw.at=j.at||Date.now();
+    store.set('c1.snap',raw);status('');render(build());fresh(raw.at);last=Date.now();
+  }catch(er){
+    const has=!!raw.m, c=er&&er.code;
+    const msg=navigator.onLine===false?'ออฟไลน์อยู่':c==='auth'?'Apps Script ไม่ได้ส่งข้อมูลกลับมา ตรวจว่า Deploy เป็น Web app และตั้ง Who has access เป็น Anyone':c==='script'?'สคริปต์อ่านชีตไม่สำเร็จ: '+er.msg:c==='shape'?'ข้อมูลจากสคริปต์ไม่ครบ':er&&er.name==='AbortError'?'ชีตตอบช้า':'ดึงข้อมูลจากชีตไม่สำเร็จ';
+    status(msg+(has?' · กำลังแสดงตัวเลขล่าสุดที่บันทึกไว้':''),{t:'ลองอีกครั้ง',f:()=>load(true)});
+    if(has&&!manual)setTimeout(()=>{if(!busy)status('')},6000);
+  }finally{busy=false}
+}
+document.querySelectorAll('[data-k="fresh"]').forEach(el=>{el.style.cursor='pointer';el.addEventListener('click',()=>load(true))});
+load();
+setInterval(()=>{if(document.visibilityState==='visible')load()},300000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-last>60000)load()});
+addEventListener('online',()=>load());
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
