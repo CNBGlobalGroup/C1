@@ -391,14 +391,25 @@ addEventListener('resize',()=>go(cur,false));
 function status(msg,btn){const s=$('status');s.textContent='';if(!msg){s.classList.remove('on');return}const p=document.createElement('div');p.textContent=msg;s.appendChild(p);if(btn){const b=document.createElement('button');b.className='btn';b.type='button';b.textContent=btn.t;b.onclick=btn.f;s.appendChild(b)}s.classList.add('on')}
 function fresh(t){if(!t)return;const d=new Date(t);set('fresh',`ข้อมูลจากชีต ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} น. · แตะเพื่ออัปเดต`)}
 const KEY='c1.src';
-{const h=decodeURIComponent(location.hash.slice(1)).trim();if(/^[A-Za-z0-9_-]{30,}$/.test(h)){store.set(KEY,h);try{history.replaceState(null,'',location.pathname)}catch(e){}}}
-const src=store.get(KEY);
+const pick=t=>{t=decodeURIComponent(String(t||'')).trim();const m=t.match(/macros\/s\/([A-Za-z0-9_-]{30,})/)||t.match(/#([A-Za-z0-9_-]{30,})/)||t.match(/^([A-Za-z0-9_-]{30,})$/);return m?m[1]:null};
+{const h=pick(location.hash);if(h)store.set(KEY,h)}
+let src=store.get(KEY);
+function setup(){
+  const s=$('status');s.textContent='';
+  const p=document.createElement('div');p.textContent='เชื่อม C1 กับชีต: วางลิงก์ C1 ที่มี # ต่อท้าย (หรือ Deployment ID) แล้วกดเชื่อม ทำครั้งเดียว';s.appendChild(p);
+  const i=document.createElement('input');i.type='text';i.autocomplete='off';i.autocapitalize='off';i.spellcheck=false;i.placeholder='วางลิงก์ที่นี่';
+  Object.assign(i.style,{width:'100%',marginTop:'10px',fontSize:'16px',padding:'10px 12px',borderRadius:'10px',border:'1px solid #333',background:'#0A0A0A',color:'#fff',userSelect:'text',webkitUserSelect:'text'});
+  const b=document.createElement('button');b.className='btn';b.type='button';b.textContent='เชื่อมชีต';
+  const err=document.createElement('div');Object.assign(err.style,{fontSize:'13px',color:'#9A9A9A',marginTop:'8px'});
+  b.onclick=()=>{const id=pick(i.value);if(!id){err.textContent='ไม่พบรหัสในข้อความที่วาง ลองวางลิงก์เต็มอีกครั้ง';return}store.set(KEY,id);src=id;status('');load(true)};
+  s.append(i,b,err);s.classList.add('on');
+}
 const snap=store.get('c1.snap');
 if(snap&&snap.m&&snap.w){Object.assign(raw,snap);render(build());fresh(snap.at)}
 else document.querySelectorAll('[data-n],[data-k]').forEach(el=>el.classList.add('sk'));
 let busy=false,last=0;
 async function load(manual){
-  if(!src){status('ยังไม่ได้เชื่อมชีต เปิดลิงก์ C1 ที่มี # ต่อท้ายหนึ่งครั้ง แล้วแอปจะจำไว้');return}
+  if(!src){setup();return}
   if(busy)return;busy=true;
   try{
     const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
