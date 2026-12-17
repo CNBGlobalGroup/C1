@@ -306,7 +306,7 @@ function build(){
     runway:N(m.runway),beat:N(m.peer_beat),perDay,left,spent,budget,over,overCap:overCap?Math.round(+overCap[0]):NaN,
     cycleTxt,cycleDays,daysLeft,dayOf:cycleDays-daysLeft+1,cats,last,bill,
     toMillion:N(m.g_inv_now)/goal1*100,
-    cash:raw.c&&raw.c[1]?N(raw.c[1][2]):NaN, net:raw.c&&raw.c[1]?N(raw.c[1][3]):N(w.main_now), upcoming:raw.c&&raw.c[1]?N(raw.c[1][5]):NaN, cardDue:raw.c&&raw.c[1]?N(raw.c[1][7]):N(w.card_debt),
+    cash:N(w.main_balance), net:N(w.main_now), upcoming:N(w.main_upcoming), free:N(w.main_free), cardDue:raw.c&&raw.c[1]?N(raw.c[1][7]):N(w.card_debt),
     mainMin:N(w.main_min), mainMinDate:iso(w.main_min_date), buffer:N(w.main_buffer), safe:N(w.safe), salaryDays:N(w.salary_days), events:ev,incomeMonths:income?-loss/income:NaN,
     freeNow:N(m.freedom_months),freePeak:living?peak/living:NaN,
     goal1,g1date,ageGoal:bd&&g1date?Math.round((g1date-bd)/31557600000):30,ageNow,
@@ -369,7 +369,7 @@ function render(M){
   [...st.children].forEach((e,i)=>{const you=i===Math.round(M.beat*100)-1;e.style.background=you?'#fff':i<M.beat*100?'#3A3A3A':'#151515';e.style.height=you?'44px':(14+i*.3)+'px'});
   // main
   set('salaryIn',isFinite(M.salaryDays)?`เงินเดือนเข้าอีก ${M.salaryDays} วัน`:'—');
-  const free=M.cash-M.upcoming; M.free=free; set('cardTxt',fmt(M.upcoming)); set('cashTxt',fmt(M.cash));
+  const free=isFinite(M.free)?M.free:M.cash-M.upcoming; set('cardTxt',fmt(M.upcoming)); set('cashTxt',fmt(M.cash));
       set('sysMain',free>=0?`จ่ายทุกอย่างแล้ว เหลือ ${fmt(free)} บาท · เงินเดือนเข้าอีก ${M.salaryDays} วัน`:`ค่าใช้จ่ายที่รอจ่ายเกินเงินในบัญชี ${fmt(-free)} บาท`);
   const tot=Math.max(1,Math.max(M.cash,M.upcoming)), sp=$('cashSplit');
   sp.style.setProperty('--a',Math.max(0,free/tot*100).toFixed(1)+'%'); sp.style.setProperty('--b',Math.min(100,Math.max(0,M.upcoming/tot*100)).toFixed(1)+'%');
@@ -396,7 +396,7 @@ function play(i,again){
   const s=pager.querySelectorAll('section')[i];if(!s||!model)return;
   if(!again&&played.has(i))return; played.add(i);
   s.classList.add('in');
-  const M=model, vals={free:M.cash-M.upcoming,nw:M.nw,toNext:M.toNext,runway:M.runway,perDay:M.perDay,toMillion:M.toMillion,loss:M.loss,billDays:M.bill?days(M.today,M.bill.d):NaN,ahead:100-M.beat*100,late:M.late,planB:M.planAt};
+  const M=model, vals={free:isFinite(M.free)?M.free:M.cash-M.upcoming,nw:M.nw,toNext:M.toNext,runway:M.runway,perDay:M.perDay,toMillion:M.toMillion,loss:M.loss,billDays:M.bill?days(M.today,M.bill.d):NaN,ahead:100-M.beat*100,late:M.late,planB:M.planAt};
   nums(s,vals);
   if(s.id==='core'){const c=703.7;$('ringArc').style.strokeDashoffset=(c*(1-M.lvProg)).toFixed(1)}
   if(s.id==='today'){const c=326.7;$('gaugeArc').style.strokeDashoffset=(c*(1-Math.min(1,M.spent/M.budget))).toFixed(1)}
@@ -444,7 +444,7 @@ addEventListener('resize',()=>go(cur,false));
 
 /* ---------- data (Google Apps Script endpoint) ---------- */
 function status(msg,btn){const s=$('status');s.textContent='';if(!msg){s.classList.remove('on');return}const p=document.createElement('div');p.textContent=msg;s.appendChild(p);if(btn){const b=document.createElement('button');b.className='btn';b.type='button';b.textContent=btn.t;b.onclick=btn.f;s.appendChild(b)}s.classList.add('on')}
-function fresh(t){if(!t)return;const d=new Date(t);set('fresh',`ข้อมูลจากชีต ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} น. · แตะเพื่ออัปเดต · v8`)}
+function fresh(t){if(!t)return;const d=new Date(t);set('fresh',`ข้อมูลจากชีต ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} น. · แตะเพื่ออัปเดต · v9`)}
 const KEY='c1.src';
 const pick=t=>{t=decodeURIComponent(String(t||'')).trim();const m=t.match(/macros\/s\/([A-Za-z0-9_-]{30,})/)||t.match(/#([A-Za-z0-9_-]{30,})/)||t.match(/^([A-Za-z0-9_-]{30,})$/);return m?m[1]:null};
 {const h=pick(location.hash);if(h)store.set(KEY,h)}
