@@ -77,6 +77,29 @@ button{font:inherit;color:inherit}
 .in .rise{opacity:1;transform:none}
 .anim .ev{animation:evin .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*80ms + .45s)}
 .reset,.reset *{transition:none!important}
+.nwbtn{display:block;margin:4px auto 0;padding:0 6px;border:0;background:none;color:#fff;cursor:pointer;border-radius:12px;transition:transform .2s}
+.nwbtn:active{transform:scale(.96)}
+.bub{position:absolute;inset:0;z-index:19;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 22px) 20px calc(max(env(safe-area-inset-bottom),20px) + 24px);background:rgba(0,0,0,.74);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.bub.on{display:flex;animation:bfade .35s ease both}.bub.off{animation:bout .28s ease both}
+@keyframes bfade{from{opacity:0}to{opacity:1}}@keyframes bout{to{opacity:0}}
+.bhd{display:flex;justify-content:space-between;align-items:flex-start}
+.bt{font-size:40px;font-weight:800;letter-spacing:-1.2px;margin-top:2px;text-shadow:0 0 18px rgba(255,255,255,.2)}
+.bx{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);display:grid;place-items:center;cursor:pointer}
+.bfield{position:relative;flex:1;margin:10px -4px 0}
+.bb{position:absolute;left:0;top:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;
+ transform:translate(var(--x),var(--y)) scale(0);opacity:0;will-change:transform}
+.bub.on .bb{animation:bpop .9s cubic-bezier(.3,1.5,.5,1) var(--d) both,bfloat var(--t) ease-in-out calc(var(--d) + .9s) infinite}
+@keyframes bpop{from{transform:translate(var(--x),var(--y)) scale(0);opacity:0}to{transform:translate(var(--x),var(--y)) scale(1);opacity:1}}
+@keyframes bfloat{0%,100%{transform:translate(var(--x),var(--y)) scale(1);opacity:1}25%{transform:translate(calc(var(--x) + var(--fx)),calc(var(--y) - var(--fy))) scale(1);opacity:1}50%{transform:translate(var(--x),calc(var(--y) + var(--fy))) scale(1);opacity:1}75%{transform:translate(calc(var(--x) - var(--fx)),var(--y)) scale(1);opacity:1}}
+.bb.g0{background:radial-gradient(circle at 35% 30%,#fff,#E6E6E6 60%,#CFCFCF);color:#000;box-shadow:0 0 34px rgba(255,255,255,.28)}
+.bb.g1{background:radial-gradient(circle at 35% 30%,#9A9A9A,#6E6E6E 70%);color:#000;box-shadow:0 0 22px rgba(255,255,255,.12)}
+.bb.g2{background:radial-gradient(circle at 35% 30%,#262626,#141414 70%);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.bb .bn{font-weight:700;line-height:1.15;opacity:.85}.bb .bv{font-weight:800;letter-spacing:-.5px;line-height:1.1}.bb .bp{font-weight:600;opacity:.6;margin-top:1px}
+.bb::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid #fff;opacity:0;pointer-events:none}.bb.hit::after{animation:bring .6s ease-out}
+@keyframes bring{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(1.22)}}
+.blg{display:flex;justify-content:center;gap:16px;font-size:12px;color:#BDBDBD;padding-top:10px}
+.blg span{display:inline-flex;align-items:center;gap:6px}.blg i{width:10px;height:10px;border-radius:50%}
+
 #main{gap:12px}
 .hn{font-size:68px;font-weight:800;letter-spacing:-2.8px;line-height:1;margin-top:16px;text-shadow:0 0 28px rgba(255,255,255,var(--glow,.18))}
 .hn .hu{font-size:16px;font-weight:600;color:#8C8C8C;letter-spacing:.5px;margin-left:10px;text-shadow:none}
@@ -185,7 +208,7 @@ nav button:focus-visible,.pill:focus-visible,.btn:focus-visible{outline:2px soli
 <circle cx="134" cy="134" r="112" fill="none" stroke="#161616" stroke-width="10"/>
 <circle class="arc" id="ringArc" cx="134" cy="134" r="112" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" filter="url(#gl)" transform="rotate(-90 134 134)" stroke-dasharray="703.7" stroke-dashoffset="703.7"/></svg>
 <div class="mid"><div class="cap">NET WORTH</div>
-<div class="big num" style="font-size:46px;margin-top:4px;text-shadow:0 0 14px rgba(255,255,255,.18)" data-n="nw">—</div>
+<button type="button" class="nwbtn" id="nwBtn" aria-label="ดูมูลค่าแต่ละกอง"><span class="big num" style="font-size:46px;text-shadow:0 0 14px rgba(255,255,255,.18)" data-n="nw">—</span></button>
 <div style="font-size:13px;color:#BDBDBD;margin-top:6px">อีก <b class="num" data-n="toNext" style="color:#fff">—</b> บาท สู่<span data-k="nextLv">ระดับถัดไป</span></div>
 <div class="pill" style="margin-top:10px" data-k="nextEta">—</div></div></div>
 <div class="g rise"><div class="row"><span class="lab">เทียบจุดสูงสุด</span><span class="lab" data-k="peakLine">—</span></div>
@@ -302,6 +325,11 @@ nav button:focus-visible,.pill:focus-visible,.btn:focus-visible{outline:2px soli
 .lvup li:first-child{border:0}
 .lvup li::before{content:"◆ ";color:var(--gold)}
 </style>
+<div class="bub" id="bub" role="dialog" aria-modal="true" aria-labelledby="bubTitle">
+<div class="bhd"><div><div class="cap" id="bubTitle">รวมทุกกอง</div><div class="big num bt" id="bubTotal">—</div></div>
+<button type="button" class="bx" id="bubClose" aria-label="ปิด"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="bfield" id="bubField"></div>
+<div class="blg" id="bubLegend"></div></div>
 <div class="lvup" id="lvup" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
 <div class="glow"></div><div id="lvDust"></div>
 <div style="position:relative;text-align:center;width:100%">
@@ -369,7 +397,7 @@ function build(){
     cycleTxt,cycleDays,daysLeft,dayOf:cycleDays-daysLeft+1,cats,last,bill,
     toMillion:N(m.g_inv_now)/goal1*100,
     cash:N(w.main_balance), net:N(w.main_now), upcoming:N(w.main_upcoming), free:N(w.main_free), cardDue:raw.c&&raw.c[1]?N(raw.c[1][7]):N(w.card_debt),
-    mainMin:N(w.main_min), mainMinDate:iso(w.main_min_date), chart:pairs(w.main_chart), marks:String(w.main_marks||'').split(';').map(x=>x.split('|')).filter(x=>x.length===4).map(([d,t,n,a])=>({d:iso(d),t,n,a:N(a)})).filter(x=>x.d&&isFinite(x.a)), goal:String(w.main_goal||'').split('|'), plan:pairs(w.main_plan), buffer:N(w.main_buffer), safe:N(w.safe), salaryDays:N(w.salary_days), events:ev,incomeMonths:income?-loss/income:NaN,
+    mainMin:N(w.main_min), mainMinDate:iso(w.main_min_date), chart:pairs(w.main_chart), funds:String(w.funds||'').split(';').map(x=>x.split('|')).filter(x=>x.length===3).map(([n,v,g])=>({n,v:N(v),g})).filter(x=>isFinite(x.v)&&x.v>0), nwTotal:N(m.nw_total), marks:String(w.main_marks||'').split(';').map(x=>x.split('|')).filter(x=>x.length===4).map(([d,t,n,a])=>({d:iso(d),t,n,a:N(a)})).filter(x=>x.d&&isFinite(x.a)), goal:String(w.main_goal||'').split('|'), plan:pairs(w.main_plan), buffer:N(w.main_buffer), safe:N(w.safe), salaryDays:N(w.salary_days), events:ev,incomeMonths:income?-loss/income:NaN,
     freeNow:N(m.freedom_months),freePeak:living?peak/living:NaN,
     goal1,g1date,ageGoal:bd&&g1date?Math.round((g1date-bd)/31557600000):30,ageNow,
     nGoal:N(m.n_goal1),planAt:N(m.plan_at_goal1),gap:N(m.gap_goal1),late:N(m.late1),planAge:N(m.plan_age1),extra:N(m.extra_needed),ontime:N(m.ontime_pmt)};
@@ -554,6 +582,36 @@ function showLevel(n,preview){
   $('lvup').classList.add('on'); $('lvClose').focus();
 }
 function checkLevel(M){const prev=store.get('c1.level');if(prev&&M.lv[1]>prev)showLevel(M.lv[1],false);store.set('c1.level',M.lv[1])}
+
+/* ---------- fund bubbles ---------- */
+function openBubbles(){
+  const M=model;if(!M||!M.funds.length)return;
+  const box=$('bub'), F=$('bubField'); box.classList.remove('off'); box.classList.add('on');
+  const total=isFinite(M.nwTotal)?M.nwTotal:M.funds.reduce((s,x)=>s+x.v,0); $('bubTotal').textContent=fmt(total);
+  const groups=[...new Set(M.funds.map(x=>x.g))], order=['INVESTING','EMERG + USD','CASH FUNDS'], TH={'INVESTING':'ลงทุน','EMERG + USD':'ฉุกเฉิน + USD','CASH FUNDS':'เงินสด'};
+  const gi=g=>{const k=order.indexOf(g);return k<0?2:k};
+  $('bubLegend').innerHTML=groups.slice().sort((a,b)=>gi(a)-gi(b)).map(g=>`<span><i class="bb-dot" style="background:${['#fff','#8C8C8C','#262626'][gi(g)]};${gi(g)===2?'border:1px solid #666':''}"></i>${esc(TH[g]||g)}</span>`).join('');
+  requestAnimationFrame(()=>{
+    const W=F.clientWidth, H=F.clientHeight, cx=W/2, cy=H/2, sum=M.funds.reduce((s,x)=>s+x.v,0);
+    const k=Math.sqrt(W*H*.42/(Math.PI*sum));
+    const B=M.funds.slice().sort((a,b)=>b.v-a.v).map((f,i)=>{const r=Math.max(34,Math.min(W*.36,k*Math.sqrt(f.v)));const a=i*2.4;return {...f,r,x:cx+Math.cos(a)*i*18,y:cy+Math.sin(a)*i*18}});
+    for(let it=0;it<400;it++){
+      B.forEach(b=>{b.x+=(cx-b.x)*.02;b.y+=(cy-b.y)*.02});
+      for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],c=B[j],dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||.01,m=a.r+c.r+14;if(d<m){const o=(m-d)/2,ux=dx/d,uy=dy/d;a.x-=ux*o;a.y-=uy*o;c.x+=ux*o;c.y+=uy*o}}
+      B.forEach(b=>{b.x=Math.max(b.r+4,Math.min(W-b.r-4,b.x));b.y=Math.max(b.r+4,Math.min(H-b.r-4,b.y))});
+    }
+    {const x0=Math.min(...B.map(b=>b.x-b.r)),x1=Math.max(...B.map(b=>b.x+b.r)),y0=Math.min(...B.map(b=>b.y-b.r)),y1=Math.max(...B.map(b=>b.y+b.r)),sx=(W-(x1-x0))/2-x0,sy=(H-(y1-y0))/2-y0;B.forEach(b=>{b.x+=sx;b.y+=sy})}
+    F.innerHTML=B.map((b,i)=>{const fs=Math.max(13,Math.min(30,b.r*.34)),pct=b.v/sum*100,small=b.r<46;
+      return `<div class="bb g${gi(b.g)}" role="button" tabindex="0" aria-label="${esc(b.n)} ${fmt(b.v)} บาท" style="width:${(b.r*2).toFixed(0)}px;height:${(b.r*2).toFixed(0)}px;--x:${(b.x-b.r).toFixed(1)}px;--y:${(b.y-b.r).toFixed(1)}px;--d:${(i*90+60)}ms;--t:${(5.5+(i%4)*1.3).toFixed(1)}s;--fx:${(4+(i*7)%5).toFixed(0)}px;--fy:${(5+(i*5)%4).toFixed(0)}px">
+<span class="bn" style="font-size:${small?10:Math.max(11,Math.min(14,b.r*.15)).toFixed(0)}px">${esc(b.n)}</span><span class="bv num" style="font-size:${fs.toFixed(0)}px">${fmt(b.v)}</span>${small?'':`<span class="bp num" style="font-size:${Math.max(10,Math.min(13,b.r*.13)).toFixed(0)}px">${pct<1?'<1':fmt(pct)}%</span>`}</div>`}).join('');
+    F.querySelectorAll('.bb').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),520)}));
+  });
+}
+function closeBubbles(){const b=$('bub');if(!b.classList.contains('on'))return;b.classList.add('off');setTimeout(()=>{b.classList.remove('on','off');$('bubField').textContent=''},280)}
+$('nwBtn').onclick=openBubbles; $('bubClose').onclick=closeBubbles;
+$('bub').addEventListener('click',e=>{if(e.target.id==='bub'||e.target.id==='bubField')closeBubbles()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeBubbles()});
+
 $('lvClose').onclick=()=>$('lvup').classList.remove('on');
 $('lvPill').onclick=()=>{if(model&&model.nextLv)showLevel(model.nextLv[1],true)};
 addEventListener('keydown',e=>{if(e.key==='Escape')$('lvup').classList.remove('on')});
@@ -584,7 +642,7 @@ addEventListener('resize',()=>go(cur,false));
 
 /* ---------- data (Google Apps Script endpoint) ---------- */
 function status(msg,btn){const s=$('status');s.textContent='';if(!msg){s.classList.remove('on');return}const p=document.createElement('div');p.textContent=msg;s.appendChild(p);if(btn){const b=document.createElement('button');b.className='btn';b.type='button';b.textContent=btn.t;b.onclick=btn.f;s.appendChild(b)}s.classList.add('on')}
-function fresh(t){if(!t)return;const d=new Date(t);set('fresh',`ข้อมูลจากชีต ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} น. · แตะเพื่ออัปเดต · v12`)}
+function fresh(t){if(!t)return;const d=new Date(t);set('fresh',`ข้อมูลจากชีต ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} น. · แตะเพื่ออัปเดต · v13`)}
 const KEY='c1.src';
 const pick=t=>{t=decodeURIComponent(String(t||'')).trim();const m=t.match(/macros\/s\/([A-Za-z0-9_-]{30,})/)||t.match(/#([A-Za-z0-9_-]{30,})/)||t.match(/^([A-Za-z0-9_-]{30,})$/);return m?m[1]:null};
 {const h=pick(location.hash);if(h)store.set(KEY,h)}
