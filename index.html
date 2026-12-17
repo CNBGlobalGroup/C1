@@ -65,7 +65,7 @@ button{font:inherit;color:inherit}
 .in .rise:nth-child(2){transition-delay:.06s}.in .rise:nth-child(3){transition-delay:.12s}.in .rise:nth-child(4){transition-delay:.18s}.in .rise:nth-child(5){transition-delay:.24s}.in .rise:nth-child(6){transition-delay:.3s}.in .rise:nth-child(7){transition-delay:.36s}.in .rise:nth-child(8){transition-delay:.42s}
 .sk{color:transparent!important;background:linear-gradient(90deg,#141414,#222,#141414);background-size:200% 100%;animation:sk 1.4s linear infinite;border-radius:6px}
 @keyframes sk{to{background-position:-200% 0}}
-nav{position:absolute;z-index:5;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);height:60px;border-radius:22px;display:flex;background:rgba(20,20,20,.82);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+nav{position:absolute;z-index:5;left:12px;right:12px;bottom:calc(max(env(safe-area-inset-bottom),20px) + 8px);height:60px;border-radius:22px;display:flex;background:rgba(20,20,20,.82);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 nav button{flex:1;border:0;background:none;font-size:11.5px;font-weight:600;color:#5E5E5E;padding-top:10px;transition:color .3s}
 nav button i{display:block;width:5px;height:5px;border-radius:50%;margin:0 auto 7px;background:transparent;transition:background .3s,box-shadow .3s}
 nav button[aria-current=true]{color:#fff;font-weight:800}
@@ -380,6 +380,16 @@ $('lvClose').onclick=()=>$('lvup').classList.remove('on');
 $('lvPill').onclick=()=>{if(model&&model.nextLv)showLevel(model.nextLv[1],true)};
 addEventListener('keydown',e=>{if(e.key==='Escape')$('lvup').classList.remove('on')});
 
+/* ---------- full screen on iPhone home screen ---------- */
+const appEl=$('app');
+function fit(){
+  const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  if(!sa)return;
+  const h=Math.max(innerHeight,document.documentElement.clientHeight,screen.height>screen.width?screen.height:screen.width);
+  appEl.style.bottom='auto';appEl.style.height=h+'px';
+  document.documentElement.style.height=h+'px';document.body.style.height=h+'px';
+}
+fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));addEventListener('pageshow',fit);
 /* ---------- pager + nav ---------- */
 nav.innerHTML=TABS.map(([id,l],i)=>`<button type="button" data-i="${i}" aria-current="${i===0}"><i></i>${l}</button>`).join('');
 const go=(i,smooth=true)=>pager.scrollTo({left:i*pager.clientWidth,behavior:smooth&&!reduce?'smooth':'auto'});
@@ -390,7 +400,7 @@ addEventListener('resize',()=>go(cur,false));
 
 /* ---------- data (Google Apps Script endpoint) ---------- */
 function status(msg,btn){const s=$('status');s.textContent='';if(!msg){s.classList.remove('on');return}const p=document.createElement('div');p.textContent=msg;s.appendChild(p);if(btn){const b=document.createElement('button');b.className='btn';b.type='button';b.textContent=btn.t;b.onclick=btn.f;s.appendChild(b)}s.classList.add('on')}
-function fresh(t){if(!t)return;const d=new Date(t);set('fresh',`ข้อมูลจากชีต ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} น. · แตะเพื่ออัปเดต`)}
+function fresh(t){if(!t)return;const d=new Date(t);set('fresh',`ข้อมูลจากชีต ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} น. · แตะเพื่ออัปเดต · v6`)}
 const KEY='c1.src';
 const pick=t=>{t=decodeURIComponent(String(t||'')).trim();const m=t.match(/macros\/s\/([A-Za-z0-9_-]{30,})/)||t.match(/#([A-Za-z0-9_-]{30,})/)||t.match(/^([A-Za-z0-9_-]{30,})$/);return m?m[1]:null};
 {const h=pick(location.hash);if(h)store.set(KEY,h)}
