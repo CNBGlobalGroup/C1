@@ -77,6 +77,33 @@ button{font:inherit;color:inherit}
 .in .rise{opacity:1;transform:none}
 .anim .ev{animation:evin .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*80ms + .45s)}
 .reset,.reset *{transition:none!important}
+.logo{position:relative;border:0;background:none;color:#fff;padding:4px 8px 4px 0;cursor:pointer;font-family:inherit;
+ background:linear-gradient(100deg,#fff 40%,#9A9A9A 50%,#fff 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:lshine 7s ease-in-out infinite}
+.logo:active{transform:scale(.92)}
+@keyframes lshine{0%,70%{background-position:100% 0}90%,100%{background-position:-50% 0}}
+.logo .lp{position:absolute;right:-2px;top:3px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff;animation:lpulse 2.4s ease-in-out infinite}
+.t2 .logo .lp{animation-duration:1.1s}.t0 .logo .lp{opacity:.55}
+@keyframes lpulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.55);opacity:.45}}
+.sysr{position:absolute;inset:0;z-index:21;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 22px) 20px calc(max(env(safe-area-inset-bottom),20px) + 20px);background:rgba(0,0,0,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.sysr.on{display:flex;animation:bfade .3s ease both}.sysr.off{animation:bout .25s ease both}
+.srh{display:flex;justify-content:space-between;align-items:flex-start}.srr{display:flex;align-items:center;gap:10px}
+.srt{font-size:13px;color:#8C8C8C;margin-top:2px}
+.srchip{font-size:11.5px;font-weight:800;letter-spacing:1px;padding:4px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.25);color:#BDBDBD}
+.t2 .srchip{background:#fff;color:#000;border-color:#fff}.t1 .srchip{color:#fff;border-color:#fff}
+.srb{flex:1;overflow-y:auto;margin-top:18px;padding-bottom:20px;scrollbar-width:none}.srb::-webkit-scrollbar{display:none}
+.sro{font-size:22px;font-weight:800;line-height:1.35;min-height:30px;padding-left:14px;border-left:3px solid #fff}
+.t0 .sro{font-weight:600;border-left-color:#8C8C8C}.t2 .sro{font-size:24px;letter-spacing:-.2px;box-shadow:-8px 0 16px -12px #fff}
+.sro .cur{display:inline-block;width:2px;height:1em;background:#fff;vertical-align:-3px;margin-left:2px;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.srs{margin-top:22px;opacity:0;transform:translateY(8px)}.srs.in2{opacity:1;transform:none;transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.srs .hd{font-size:11.5px;font-weight:700;letter-spacing:1.5px;color:#6A6A6A;margin-bottom:8px}
+.srrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid rgba(255,255,255,.07);font-size:14px;color:#D6D6D6}.srrow b{color:#fff;font-weight:800;white-space:nowrap}
+.srdelta{display:flex;align-items:baseline;gap:10px}.srdelta .v{font-size:34px;font-weight:800;letter-spacing:-1px}.srdelta .p{font-size:15px;color:#BDBDBD;font-weight:700}
+.srnote{font-size:13px;color:#8C8C8C;margin-top:4px}
+.sri{display:flex;gap:12px;padding:9px 0;border-top:1px solid rgba(255,255,255,.07);font-size:14.5px;line-height:1.45;color:#E6E6E6}
+.sri .m{flex:0 0 18px;height:18px;border-radius:50%;border:1.5px solid #fff;display:grid;place-items:center;font-size:11px;font-weight:800;margin-top:2px}
+.sri.w .m{background:#fff;color:#000}.t0 .sri.w .m{background:none;color:#fff}
+
 .nwbtn{display:block;margin:4px auto 0;padding:0 6px;border:0;background:none;color:#fff;cursor:pointer;border-radius:12px;transition:transform .2s}
 .nwbtn:active{transform:scale(.96)}
 .bub{position:absolute;inset:0;z-index:19;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 22px) 20px calc(max(env(safe-area-inset-bottom),20px) + 24px);background:rgba(0,0,0,.74);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
@@ -179,7 +206,7 @@ nav button:focus-visible,.pill:focus-visible,.btn:focus-visible{outline:2px soli
 .ev.plus .a{color:#fff}.ev.minus .a{color:#BDBDBD}
 </style>
 <section class="scr" id="main" aria-label="Main">
-<div class="top"><div class="logo">C1</div><span class="pill" data-k="salaryIn">—</span></div>
+<div class="top"><button type="button" class="logo" aria-label="รายงานจากระบบ">C1<i class="lp"></i></button><span class="pill" data-k="salaryIn">—</span></div>
 <div class="mh"><div class="hn num" id="mainHero"><span data-n="free" data-sign="1">—</span><span class="hu">บาท</span></div>
 <div class="split" id="cashSplit"><b></b><i></i></div>
 <div class="row" style="font-size:12.5px;margin-top:8px"><span style="color:#BDBDBD">ในบัญชี <b class="num" style="color:#fff" data-k="cashTxt">—</b></span><span style="color:#8C8C8C">รอจ่าย <span class="num" data-k="cardTxt">—</span></span></div></div>
@@ -201,7 +228,7 @@ nav button:focus-visible,.pill:focus-visible,.btn:focus-visible{outline:2px soli
 .tiles .g{padding:11px 12px}
 </style>
 <section class="scr" id="core" aria-label="Core">
-<div class="top"><div class="logo">C1</div><button type="button" class="pill" id="lvPill" aria-label="ดูหน้าเลื่อนระดับ"><span data-k="lvName">ระดับ</span></button></div>
+<div class="top"><button type="button" class="logo" aria-label="รายงานจากระบบ">C1<i class="lp"></i></button><button type="button" class="pill" id="lvPill" aria-label="ดูหน้าเลื่อนระดับ"><span data-k="lvName">ระดับ</span></button></div>
 <div class="ring rise">
 <svg viewBox="0 0 268 268" aria-hidden="true"><defs><filter id="gl"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
 <circle cx="134" cy="134" r="128" fill="none" stroke="#222" stroke-dasharray="2 5"/>
@@ -224,7 +251,7 @@ nav button:focus-visible,.pill:focus-visible,.btn:focus-visible{outline:2px soli
 </section>
 
 <section class="scr" id="loss" aria-label="Loss">
-<div class="top"><div class="logo">C1</div><span class="pill" data-k="belowDays">—</span></div>
+<div class="top"><button type="button" class="logo" aria-label="รายงานจากระบบ">C1<i class="lp"></i></button><span class="pill" data-k="belowDays">—</span></div>
 <div class="rise" style="margin-top:14px"><div class="lab" data-k="lossLabel">หายไปจากจุดสูงสุด</div>
 <div class="big num" style="font-size:64px;margin-top:8px;letter-spacing:-2.5px" data-n="loss" data-sign="1">—</div>
 <div style="font-size:16px;color:#BDBDBD;margin-top:10px" data-k="lossIncome">—</div></div>
@@ -251,7 +278,7 @@ nav button:focus-visible,.pill:focus-visible,.btn:focus-visible{outline:2px soli
 .cat .prev .fill{background:#4A4A4A;box-shadow:none}
 </style>
 <section class="scr" id="today" aria-label="Today">
-<div class="top"><div class="logo">C1</div><span class="pill" data-k="dayOf">—</span></div>
+<div class="top"><button type="button" class="logo" aria-label="รายงานจากระบบ">C1<i class="lp"></i></button><span class="pill" data-k="dayOf">—</span></div>
 <div class="gauge rise"><svg viewBox="0 0 250 150" aria-hidden="true"><path d="M21 132 A104 104 0 0 1 229 132" fill="none" stroke="#1C1C1C" stroke-width="12" stroke-linecap="round"/>
 <path class="arc" id="gaugeArc" d="M21 132 A104 104 0 0 1 229 132" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="filter:drop-shadow(0 0 6px rgba(255,255,255,.5))"/></svg>
 <div class="mid"><div class="lab">งบใช้ได้วันนี้</div><div class="big num" style="font-size:58px"><span data-n="perDay">—</span><span style="font-size:18px;color:#8C8C8C;letter-spacing:0"> บาท</span></div></div></div>
@@ -271,7 +298,7 @@ nav button:focus-visible,.pill:focus-visible,.btn:focus-visible{outline:2px soli
 .strip i{flex:1;background:#151515;transition:background .5s}
 </style>
 <section class="scr" id="rank" aria-label="Rank">
-<div class="top"><div class="logo">C1</div><span class="pill" data-k="ageLv">—</span></div>
+<div class="top"><button type="button" class="logo" aria-label="รายงานจากระบบ">C1<i class="lp"></i></button><span class="pill" data-k="ageLv">—</span></div>
 <div class="rise" style="margin-top:10px"><div class="lab">สิ่งที่คุณประกาศไว้</div>
 <div class="big" style="font-size:44px;margin-top:6px;letter-spacing:-1px">TOP 1%</div>
 <div style="font-size:15px;color:#BDBDBD;margin-top:8px">ด้านเงินสำรอง คุณอยู่เหนือ <b class="num" style="color:#fff" data-k="beat">—</b> ของคนรายได้เท่ากัน</div></div>
@@ -295,7 +322,7 @@ nav button:focus-visible,.pill:focus-visible,.btn:focus-visible{outline:2px soli
 .in .months i{opacity:1;transform:none}
 </style>
 <section class="scr" id="future" aria-label="Future">
-<div class="top"><div class="logo">C1</div><span class="pill" data-k="monthsLeft">—</span></div>
+<div class="top"><button type="button" class="logo" aria-label="รายงานจากระบบ">C1<i class="lp"></i></button><span class="pill" data-k="monthsLeft">—</span></div>
 <div class="rise" style="margin-top:8px"><div class="lab">ถ้ายังเป็นแบบนี้ คุณจะเสีย</div>
 <div class="big num" style="font-size:58px;margin-top:6px;letter-spacing:-2px"><span data-n="late" data-d="1">—</span> ปี</div>
 <div style="font-size:15px;color:#BDBDBD;margin-top:8px" data-k="lateLine">—</div></div>
@@ -325,6 +352,10 @@ nav button:focus-visible,.pill:focus-visible,.btn:focus-visible{outline:2px soli
 .lvup li:first-child{border:0}
 .lvup li::before{content:"◆ ";color:var(--gold)}
 </style>
+<div class="sysr" id="sysr" role="dialog" aria-modal="true" aria-labelledby="srTitle">
+<div class="srh"><div><div class="cap" id="srTitle">รายงานจากระบบ</div><div class="srt" id="srTime">—</div></div>
+<div class="srr"><span class="srchip" id="srTone">—</span><button type="button" class="bx" id="srClose" aria-label="ปิด"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+<div class="srb" id="srBody"></div></div>
 <div class="bub" id="bub" role="dialog" aria-modal="true" aria-labelledby="bubTitle">
 <div class="bhd"><div><div class="cap" id="bubTitle">รวมทุกกอง</div><div class="big num bt" id="bubTotal">—</div></div>
 <button type="button" class="bx" id="bubClose" aria-label="ปิด"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -397,7 +428,7 @@ function build(){
     cycleTxt,cycleDays,daysLeft,dayOf:cycleDays-daysLeft+1,cats,last,bill,
     toMillion:N(m.g_inv_now)/goal1*100,
     cash:N(w.main_balance), net:N(w.main_now), upcoming:N(w.main_upcoming), free:N(w.main_free), cardDue:raw.c&&raw.c[1]?N(raw.c[1][7]):N(w.card_debt),
-    mainMin:N(w.main_min), mainMinDate:iso(w.main_min_date), chart:pairs(w.main_chart), funds:String(w.funds||'').split(';').map(x=>x.split('|')).filter(x=>x.length===3).map(([n,v,g])=>({n,v:N(v),g})).filter(x=>isFinite(x.v)&&x.v>0), nwTotal:N(m.nw_total), marks:String(w.main_marks||'').split(';').map(x=>x.split('|')).filter(x=>x.length===4).map(([d,t,n,a])=>({d:iso(d),t,n,a:N(a)})).filter(x=>x.d&&isFinite(x.a)), goal:String(w.main_goal||'').split('|'), plan:pairs(w.main_plan), buffer:N(w.main_buffer), safe:N(w.safe), salaryDays:N(w.salary_days), events:ev,incomeMonths:income?-loss/income:NaN,
+    mainMin:N(w.main_min), mainMinDate:iso(w.main_min_date), chart:pairs(w.main_chart), funds:String(w.funds||'').split(';').map(x=>x.split('|')).filter(x=>x.length===3).map(([n,v,g])=>({n,v:N(v),g})).filter(x=>isFinite(x.v)&&x.v>0), nwTotal:N(m.nw_total), nwNow:N(w.nw_now), nwPrev:N(w.nw_prev), nwPrevMonth:String(w.nw_prev_month||''), mainFloor:N(w.main_floor), at:raw.at, marks:String(w.main_marks||'').split(';').map(x=>x.split('|')).filter(x=>x.length===4).map(([d,t,n,a])=>({d:iso(d),t,n,a:N(a)})).filter(x=>x.d&&isFinite(x.a)), goal:String(w.main_goal||'').split('|'), plan:pairs(w.main_plan), buffer:N(w.main_buffer), safe:N(w.safe), salaryDays:N(w.salary_days), events:ev,incomeMonths:income?-loss/income:NaN,
     freeNow:N(m.freedom_months),freePeak:living?peak/living:NaN,
     goal1,g1date,ageGoal:bd&&g1date?Math.round((g1date-bd)/31557600000):30,ageNow,
     nGoal:N(m.n_goal1),planAt:N(m.plan_at_goal1),gap:N(m.gap_goal1),late:N(m.late1),planAge:N(m.plan_age1),extra:N(m.extra_needed),ontime:N(m.ontime_pmt)};
@@ -488,6 +519,7 @@ function render(M){
   $('planBFill').style.setProperty('--w',(M.planAt/M.goal1*100).toFixed(1)+'%');
   document.documentElement.style.setProperty('--aura',(0.05+0.09*Math.max(0,Math.min(1,M.peakRatio))).toFixed(3));
   played.forEach(i=>play(i,true)); play(cur);
+  {const a=$('app');a.classList.remove('t0','t1','t2');a.classList.add('t'+report(M).t)}
   checkLevel(M);
 }
 function play(i,again){
@@ -611,6 +643,55 @@ function closeBubbles(){const b=$('bub');if(!b.classList.contains('on'))return;b
 $('nwBtn').onclick=openBubbles; $('bubClose').onclick=closeBubbles;
 $('bub').addEventListener('click',e=>{if(e.target.id==='bub'||e.target.id==='bubField')closeBubbles()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeBubbles()});
+/* ---------- system report ---------- */
+function report(M){
+  const pace=M.budget>0&&M.cycleDays>0?(M.spent/M.budget)/(Math.max(1,M.dayOf)/M.cycleDays):NaN;
+  const dNw=M.nwNow-M.nwPrev, dPct=M.nwPrev?dNw/M.nwPrev*100:NaN;
+  const topCat=(M.cats||[]).filter(c=>c.d>0).sort((a,b)=>b.d-a.d)[0];
+  const mainLow=isFinite(M.mainMin)&&isFinite(M.mainFloor)&&M.mainMin<M.mainFloor;
+  let sc=0; if(pace>1.15)sc+=2;else if(pace>1)sc+=1; if(dNw<0)sc+=1; if(isFinite(M.perDay)&&M.perDay<100)sc+=1; if(mainLow)sc+=0.5;
+  const t=sc>=3?2:sc>=1?1:0;
+  const pm=/^(\d{4})-(\d{2})/.exec(M.nwPrevMonth), prevName=pm?`${MON[+pm[2]-1]} ${String(+pm[1]+543).slice(2)}`:'เดือนที่แล้ว';
+  const usedPct=M.budget>0?Math.round(M.spent/M.budget*100):NaN, elapsed=M.cycleDays>0?Math.round(M.dayOf/M.cycleDays*100):NaN;
+  const catName=c=>CAT[c.t]||('ค่า '+c.t);
+  const open=[
+    dNw>=0?'รอบนี้คุมได้ดี ความมั่งคั่งเพิ่มขึ้นจากเดือนก่อน ไปต่อแบบนี้':'ภาพรวมยังไปได้ แต่ความมั่งคั่งลดลงจากเดือนก่อน',
+    pace>1?`เริ่มใช้เกินแผนแล้ว ใช้งบไป ${usedPct}% ทั้งที่รอบเพิ่งผ่าน ${elapsed}%`:'มีบางจุดที่ต้องจับตา ดูคำเตือนด้านล่าง',
+    pace>1?`ใช้เงินเร็วกว่าแผน ${fmt(pace,1)} เท่า หยุดก่อน`:'ตัวเลขกำลังลง หยุดรายจ่ายที่ไม่จำเป็น'][t];
+  const warns=[];
+  if(pace>1)warns.push(t===2?`ใช้งบรอบนี้ไปแล้ว ${usedPct}% แต่รอบเพิ่งผ่าน ${elapsed}%`:`ใช้งบไป ${usedPct}% ขณะที่รอบผ่านไป ${elapsed}%`);
+  if(topCat)warns.push(`${catName(topCat)} สูงกว่าปกติ ${fmt(topCat.d)} บาท`);
+  if(M.bill){const bd=days(M.today,M.bill.d);warns.push(`${M.bill.label} ${fmt(M.bill.amt)} ครบกำหนดอีก ${bd} วัน (${thDate(M.bill.d,false)})`)}
+  if(mainLow)warns.push(`Main จะลงไปต่ำสุด ${fmt(M.mainMin)} วันที่ ${thDate(M.mainMinDate,false)} ต่ำกว่าขั้นต่ำ ${fmt(M.mainFloor)}`);
+  const tips=[];
+  if(isFinite(M.perDay))tips.push([`ใช้ได้วันละ ${fmt(M.perDay)} บาท จนจบรอบ`,`คุมให้ไม่เกินวันละ ${fmt(M.perDay)} บาท จนจบรอบ`,(isFinite(M.salaryDays)?`ใช้ไม่เกินวันละ ${fmt(M.perDay)} บาท จนถึง ${thDate(new Date(M.today.getTime()+M.salaryDays*864e5),false)}`:`ใช้ไม่เกินวันละ ${fmt(M.perDay)} บาท จนจบรอบ`)][t]);
+  if(topCat)tips.push([`ระวัง${catName(topCat)} ไม่ให้เกินปกติ`,`ลด${catName(topCat)} ให้กลับมาใกล้ปกติ`,`งด${catName(topCat)} จนจบรอบ`][t]);
+  const gt=N(M.goal[0]), gw=(M.goal[1]||'').trim();
+  if(mainLow&&isFinite(gt)&&gw&&!/ไม่/.test(gw))tips.push(t===2?`ห้ามมีรายจ่ายก้อนใหญ่จนกว่า Main จะกลับถึง ${fmt(gt)} (ราว ${gw})`:`เลี่ยงรายจ่ายก้อนใหญ่จนกว่า Main จะกลับถึง ${fmt(gt)} (ราว ${gw})`);
+  else if(isFinite(M.toNext)&&M.toNext>0)tips.push(`อีก ${fmt(M.toNext)} บาทถึง ${fmt(M.nextAt)}`);
+  return {t,open,dNw,dPct,prevName,warns:warns.slice(0,3),tips:tips.slice(0,3),usedPct};
+}
+let srTimer=0;
+function openReport(){
+  const M=model;if(!M)return;const R=report(M), box=$('sysr'), B=$('srBody');
+  box.classList.remove('off','t0','t1','t2');box.classList.add('on','t'+R.t);
+  $('srTone').textContent=['ปกติ','เฝ้าระวัง','เข้มงวด'][R.t];
+  const at=M.at?new Date(M.at):new Date(); $('srTime').textContent=`${thDate(M.today,false)} · ${at.getHours()}:${String(at.getMinutes()).padStart(2,'0')} น.`;
+  const sec=(hd,html)=>`<div class="srs"><div class="hd">${hd}</div>${html}</div>`;
+  B.innerHTML=`<div class="sro"><span id="srOpen"></span><i class="cur"></i></div>`+
+    sec('สถานะ',`<div class="srrow"><span>ต่ำกว่าจุดสูงสุด</span><b class="num">${fmt(Math.abs(M.lossPct*100),0)}%</b></div><div class="srrow"><span>Main เหลือจริงหลังจ่ายทุกอย่าง</span><b class="num">${fmt(M.free)}</b></div><div class="srrow"><span>งบใช้จ่ายรอบนี้ · วันที่ ${M.dayOf} จาก ${M.cycleDays}</span><b class="num">ใช้ไป ${isFinite(R.usedPct)?R.usedPct:'—'}%</b></div>`)+
+    (isFinite(R.dNw)?sec(`เทียบ ${R.prevName}`,`<div class="srdelta"><span class="v num">${R.dNw<0?'−':'+'}${fmt(Math.abs(R.dNw))}</span><span class="p num">${R.dNw<0?'−':'+'}${fmt(Math.abs(R.dPct),1)}%</span></div><div class="srnote num">${fmt(M.nwPrev)} → ${fmt(M.nwNow)}</div>`):'')+
+    (R.warns.length?sec('คำเตือน',R.warns.map(x=>`<div class="sri w"><span class="m">!</span><span>${esc(x)}</span></div>`).join('')):'')+
+    (R.tips.length?sec('คำแนะนำ',R.tips.map((x,i)=>`<div class="sri"><span class="m">${i+1}</span><span>${esc(x)}</span></div>`).join('')):'');
+  const el=$('srOpen'), txt=R.open, sp=[38,30,22][R.t]; let i=0; clearInterval(srTimer);
+  const reveal=()=>B.querySelectorAll('.srs').forEach((s,k)=>setTimeout(()=>s.classList.add('in2'),k*160));
+  if(reduce){el.textContent=txt;reveal();return}
+  srTimer=setInterval(()=>{i+=1;el.textContent=txt.slice(0,i);if(i>=txt.length){clearInterval(srTimer);reveal()}},sp);
+}
+function closeReport(){const b=$('sysr');if(!b.classList.contains('on'))return;clearInterval(srTimer);b.classList.add('off');setTimeout(()=>b.classList.remove('on','off'),250)}
+document.querySelectorAll('.logo').forEach(b=>b.addEventListener('click',openReport));
+$('srClose').onclick=closeReport; addEventListener('keydown',e=>{if(e.key==='Escape')closeReport()});
+
 
 $('lvClose').onclick=()=>$('lvup').classList.remove('on');
 $('lvPill').onclick=()=>{if(model&&model.nextLv)showLevel(model.nextLv[1],true)};
@@ -642,7 +723,7 @@ addEventListener('resize',()=>go(cur,false));
 
 /* ---------- data (Google Apps Script endpoint) ---------- */
 function status(msg,btn){const s=$('status');s.textContent='';if(!msg){s.classList.remove('on');return}const p=document.createElement('div');p.textContent=msg;s.appendChild(p);if(btn){const b=document.createElement('button');b.className='btn';b.type='button';b.textContent=btn.t;b.onclick=btn.f;s.appendChild(b)}s.classList.add('on')}
-function fresh(t){if(!t)return;const d=new Date(t);set('fresh',`ข้อมูลจากชีต ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} น. · แตะเพื่ออัปเดต · v13`)}
+function fresh(t){if(!t)return;const d=new Date(t);set('fresh',`ข้อมูลจากชีต ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} น. · แตะเพื่ออัปเดต · v14`)}
 const KEY='c1.src';
 const pick=t=>{t=decodeURIComponent(String(t||'')).trim();const m=t.match(/macros\/s\/([A-Za-z0-9_-]{30,})/)||t.match(/#([A-Za-z0-9_-]{30,})/)||t.match(/^([A-Za-z0-9_-]{30,})$/);return m?m[1]:null};
 {const h=pick(location.hash);if(h)store.set(KEY,h)}
