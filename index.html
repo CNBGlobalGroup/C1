@@ -940,7 +940,7 @@ const defs=`<defs>
  <clipPath id="cf"><rect width="${W}" height="${IH}"/></clipPath>`;
 const sx=372,shaftTop=FT(7)+104,shaftBot=FT(1)+92;
 const px=s=>s.replace(/id="(?!rk)/g,'id="rk').replace(/url\(#(?!rk)/g,'url(#rk').replace(/class="(?!rk-)/g,'class="rk-');
-let forceAll=false,lastA=-1,barAt=-1,upAt=-1,sec,wrap,bld,bgEl,built=false,k=1,floor=1,nw=NaN,loopOn=false,T0=0,intro=null,want=null,burstAt=-1,chipAt=-1,shown=Array(NF).fill(null);
+let glideOn=false,snapReady=false,fgEl,snapsEl,forceAll=false,lastA=-1,barAt=-1,upAt=-1,sec,wrap,bld,bgEl,built=false,k=1,floor=1,nw=NaN,loopOn=false,T0=0,intro=null,want=null,burstAt=-1,chipAt=-1,shown=Array(NF).fill(null);
 let coins=[],halos=[],birds=[],pile=[],dust=[],sways=[],cloths=[],stars=[],bws=[],palms=[],RL=0,rail;
 function build(){
  sec=document.getElementById('rank');wrap=document.getElementById('rkWrap');bld=document.getElementById('rkBld');
@@ -964,7 +964,7 @@ function build(){
  for(let i=0;i<10;i++){const c=document.createElementNS(NS,'circle');c.setAttribute('r',.7);c.setAttribute('fill','#fff');$('dust1').appendChild(c);dust.push({c,x:140+Math.random()*110,y:40+Math.random()*100,s:.2+Math.random()*.5,p:Math.random()*6})}
  const q=s=>[...bld.querySelectorAll(s)];sways=q('.rk-sway');cloths=q('.rk-cloth');stars=q('.rk-star');bws=q('.rk-bw,.rk-ew');palms=q('.rk-palm');
  const stop=()=>{if(intro&&!intro.lock)endIntro(true)};sec.addEventListener('touchstart',stop,{passive:true});sec.addEventListener('wheel',stop,{passive:true});
- addEventListener('resize',size);size();built=true;forceAll=true;step(0);forceAll=false;lastA=-1;
+ addEventListener('resize',size);size();built=true;forceAll=true;step(0);forceAll=false;lastA=-1;makeSnaps();
 }
 function size(){k=sec.clientWidth/W;bld.style.transform=`scale(${k})`;wrap.style.height=`calc(env(safe-area-inset-top) + 66px + ${(SH*k).toFixed(1)}px)`}
 let camY=0;const view=()=>{const top=bld.offsetTop;return{y:((intro?camY:sec.scrollTop)-top)/k,h:sec.clientHeight/k,top}};
@@ -1006,6 +1006,7 @@ function upCard(t){let el=document.getElementById('rkUp');if(!el){el=document.cr
 function step(t){
  let glide=false;if(intro){const u=cl((t-intro.t0)/intro.d,0,1);camY=intro.a+(intro.b-intro.a)*ease(u);sec.scrollTop=camY;glide=t>=intro.t0;
   if(u>=1){const kd=intro.kind;endIntro(false);if(kd==='up'){burstAt=t;upCard(t)}chipAt=t+(kd==='up'?.2:0);barAt=t;glide=false}}
+ if(glide!==glideOn){glideOn=glide;if(snapReady){fgEl.style.visibility=glide?'hidden':'';snapsEl.style.visibility=glide?'visible':'hidden'}}
  else if(chipAt<0&&shown[floor]!=null){chipAt=t;barAt=t}
  {const g=document.getElementById('rkGt');g.style.width=(barAt<0?0:(+g.dataset.w||0)*easeOut(cl((t-barAt)/1.4,0,1))).toFixed(2)+'%'}
  if(upAt>=0){const el=document.getElementById('rkUp'),u=(t-upAt)/3.4;if(u>=1){el.style.opacity=0;upAt=-1}else{const o=u<.12?u/.12:u>.8?(1-u)/.2:1,sc=u<.12?.86+.17*(u/.12):u<.2?1.03-.03*((u-.12)/.08):1;el.style.opacity=o.toFixed(3);el.style.transform=`scale(${sc.toFixed(3)})`}}
@@ -1068,6 +1069,27 @@ function step(t){
  set('railDash','stroke-dashoffset',f(-t*16));}
 
 }
+
+// Pictures of the scene: while the camera glides, plain images scroll instead of the live drawing, so the phone only moves bitmaps.
+async function raster(svg,vb,w,h,scale,type){
+ const src=new XMLSerializer().serializeToString(svg).replace(/^<svg[^>]*>/,`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${vb}">`);
+ const u=URL.createObjectURL(new Blob([src],{type:'image/svg+xml'}));
+ const im=new Image();im.src=u;await im.decode();
+ try{const c=document.createElement('canvas');c.width=Math.round(w*scale);c.height=Math.round(h*scale);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  const bl=await new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(),type,.9));URL.revokeObjectURL(u);return URL.createObjectURL(bl)}catch(e){return u}
+}
+async function makeSnaps(){
+ try{
+  const dpr=Math.min(3,devicePixelRatio||2),sc=k*dpr;
+  const bsvg=bgEl.querySelector('svg');
+  const bu=await raster(bsvg,`0 0 ${W} 1720`,W,1720,k*Math.min(2,dpr),'image/jpeg');
+  const bi=new Image();bi.src=bu;bi.width=W;bi.height=1720;bi.alt='';bi.style.display='block';await bi.decode();bsvg.replaceWith(bi);
+  fgEl=$('fg');const fsvg=fgEl.querySelector('svg');
+  snapsEl=document.createElement('div');snapsEl.className='rk-layer';snapsEl.style.visibility='hidden';
+  for(let i=0;i<NF;i++){const u=await raster(fsvg,`0 ${FT(i)} ${W} ${FH}`,W,FH,sc,'image/png');const im=new Image();im.src=u;im.alt='';Object.assign(im.style,{position:'absolute',left:0,top:FT(i)+'px',width:W+'px',height:FH+'px'});await im.decode();snapsEl.appendChild(im)}
+  fgEl.after(snapsEl);snapReady=true;
+ }catch(e){snapReady=false}
+}
 function prep(){if(!built){build();T0=Date.now()}}
 return{show,active,prep};
 })();
@@ -1098,7 +1120,7 @@ addEventListener('resize',()=>go(cur,false));
 
 /* ---------- data (Google Apps Script endpoint) ---------- */
 function status(msg,btn){const s=$('status');s.textContent='';if(!msg){s.classList.remove('on');return}const p=document.createElement('div');p.textContent=msg;s.appendChild(p);if(btn){const b=document.createElement('button');b.className='btn';b.type='button';b.textContent=btn.t;b.onclick=btn.f;s.appendChild(b)}s.classList.add('on')}
-function fresh(t){if(!t)return;const d=new Date(t);set('fresh',`ข้อมูลจากชีต ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} น. · แตะเพื่ออัปเดต · v17`)}
+function fresh(t){if(!t)return;const d=new Date(t);set('fresh',`ข้อมูลจากชีต ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} น. · แตะเพื่ออัปเดต · v18`)}
 const KEY='c1.src';
 const pick=t=>{t=decodeURIComponent(String(t||'')).trim();const m=t.match(/macros\/s\/([A-Za-z0-9_-]{30,})/)||t.match(/#([A-Za-z0-9_-]{30,})/)||t.match(/^([A-Za-z0-9_-]{30,})$/);return m?m[1]:null};
 {const h=pick(location.hash);if(h)store.set(KEY,h)}
