@@ -51,6 +51,11 @@ button{font:inherit;color:inherit}
 .scr::-webkit-scrollbar{display:none}
 .scr>*{flex-shrink:0}
 .top{display:flex;justify-content:space-between;align-items:center;min-height:30px}
+.tr{display:flex;align-items:center;gap:8px}
+.eye{width:34px;height:34px;margin:-7px -9px -7px 0;padding:0;border:0;background:none;color:#8C8C8C;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.eye svg{width:20px;height:20px}
+.hid .eye{color:#fff}
+.eye:active{transform:scale(.88)}
 .logo{font-size:19px;font-weight:800;letter-spacing:2px}
 .pill{border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:4px 10px;font-size:11.5px;font-weight:700;background:none}
 .lab{font-size:12px;font-weight:600;color:var(--mut)}
@@ -400,6 +405,9 @@ let played=new Set(), cur=0, model=null;
 /* ---------- helpers ---------- */
 const N=s=>{if(s==null)return NaN;const v=parseFloat(String(s).replace(/[,%\s]/g,'').replace('−','-'));return v};
 const fmt=(v,d=0)=>isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+// Hide money: every baht amount goes through fm(); percentages, days, months and dates stay visible.
+let HIDE=store.get('c1.hide')===true;const MASK='•••••',MONEYN=new Set(['free','nw','toNext','loss','perDay','mainMin','planB']);
+const fm=(v,d=0)=>HIDE&&isFinite(v)?MASK:fmt(v,d);
 const thDate=(d,y=true)=>d?`${d.getDate()} ${MON[d.getMonth()]}${y?' '+(d.getFullYear()+543):''}`:'—';
 const thMonY=d=>d?`${MON[d.getMonth()]} ${d.getFullYear()+543}`:'—';
 const mdy=s=>{const m=String(s||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?new Date(+m[3],+m[1]-1,+m[2]):null};
@@ -452,6 +460,7 @@ function count(el,to){
   const d=+el.dataset.d||0, sign=el.dataset.sign, f=v=>(sign&&v<0?'−':'')+fmt(Math.abs(v),d);
   const from=isFinite(+el.dataset.v)?+el.dataset.v:0; el.dataset.v=to; el.classList.remove('sk');
   if(!isFinite(to)){el.textContent='—';return}
+  if(HIDE&&MONEYN.has(el.dataset.n)){el.textContent=MASK;return}
   if(reduce||from===to){el.textContent=f(to);return}
   const t0=performance.now(),dur=from===0?1000:600;
   const step=t=>{let k=Math.min(1,(t-t0)/dur);k=1-Math.pow(1-k,4);el.textContent=f(from+(to-from)*k);if(k<1)requestAnimationFrame(step)};
@@ -463,58 +472,58 @@ function render(M){
   const nextName=M.nextLv?`ระดับ ${M.nextLv[1]}`:'ระดับถัดไป';
   set('lvName',`ระดับ ${M.lv[1]} · ${M.lv[2]}`); set('nextLv',nextName);
   set('nextEta',M.msEta?`คาดว่า ${thMonY(M.msEta)}`:'—');
-  set('peakLine',`${fmt(M.peak)} · ${thMonY(M.peakDate)}`); set('peakPct',fmt(M.peakRatio*100)+'%');
-  set('peakSub',M.loss<0?`ต่ำกว่าจุดสูงสุด ${fmt(-M.loss)} บาท · มา ${M.belowDays} วันแล้ว`:'คุณอยู่ที่จุดสูงสุด');
-  const bn=M.bill?`${M.bill.label.replace(/^บิล\s*/,'')} ${fmt(M.bill.amt)} บาท`:'ไม่มีบิลค้าง', bd=M.bill?days(M.today,M.bill.d):NaN;
+  set('peakLine',`${fm(M.peak)} · ${thMonY(M.peakDate)}`); set('peakPct',fmt(M.peakRatio*100)+'%');
+  set('peakSub',M.loss<0?`ต่ำกว่าจุดสูงสุด ${fm(-M.loss)} บาท · มา ${M.belowDays} วันแล้ว`:'คุณอยู่ที่จุดสูงสุด');
+  const bn=M.bill?`${M.bill.label.replace(/^บิล\s*/,'')} ${fm(M.bill.amt)} บาท`:'ไม่มีบิลค้าง', bd=M.bill?days(M.today,M.bill.d):NaN;
   set('billName',bn); set('billWhen',M.bill?`อีก ${bd} วัน · ${thDate(M.bill.d,false)}`:'—'); set('billDue',M.bill?`ครบกำหนด ${thDate(M.bill.d,false)}`:'');
-  set('sysCore',M.toNext>0?`${fmt(M.toNext)} บาท คือสิ่งเดียวที่กั้นคุณกับ${nextName}`:`คุณผ่าน${nextName}แล้ว`);
+  set('sysCore',M.toNext>0?`${fm(M.toNext)} บาท คือสิ่งเดียวที่กั้นคุณกับ${nextName}`:`คุณผ่าน${nextName}แล้ว`);
   // loss
   set('belowDays',M.loss<0?`ต่ำกว่าจุดสูงสุด ${M.belowDays} วัน`:'อยู่ที่จุดสูงสุด');
   set('lossLabel',M.loss<0?'หายไปจากจุดสูงสุด':'ห่างจากจุดสูงสุด');
   set('lossIncome',isFinite(M.incomeMonths)&&M.loss<0?`เท่ากับรายได้ของคุณ ${fmt(M.incomeMonths,1)} เดือน`:'');
   set('keepPct',`เหลืออยู่ ${fmt(M.peakRatio*100)}%`); set('gonePct',`หายไป ${fmt(100-M.peakRatio*100)}%`);
-  set('peakWhen',`คุณ · ${thMonY(M.peakDate)}`); set('peakVal',fmt(M.peak)); set('nowVal',fmt(M.nw));
+  set('peakWhen',`คุณ · ${thMonY(M.peakDate)}`); set('peakVal',fm(M.peak)); set('nowVal',fm(M.nw));
   set('freedom',`${fmt(M.freePeak,1)} → ${fmt(M.freeNow,1)}`); set('peakEta',thMonY(M.peakEta));
-  set('firstStep',`ด่านแรก ${fmt(M.nextAt)} · อีก ${fmt(M.toNext)} บาท · ${thMonY(M.msEta)}`);
+  set('firstStep',`ด่านแรก ${fm(M.nextAt)} · อีก ${fm(M.toNext)} บาท · ${thMonY(M.msEta)}`);
   set('sysLoss',M.loss<0?`คุณทำงาน ${fmt(M.incomeMonths,1)} เดือน เพื่อเงินก้อนที่หายไปนี้`:'ทุกบาทจากนี้คือจุดสูงสุดใหม่');
   // today
   set('dayOf',`วันที่ ${M.dayOf} จาก ${M.cycleDays} ของรอบ`);
-  set('leftLine',`คงเหลือ ${fmt(M.left)} บาท สำหรับ ${M.daysLeft} วัน`);
+  set('leftLine',`คงเหลือ ${fm(M.left)} บาท สำหรับ ${M.daysLeft} วัน`);
   set('cycleName',`รอบนี้ · ${M.cycleTxt.replace(/(\d+)\/(\d+)/g,(a,d,mo)=>`${d} ${MON[mo-1]}`)}`);
-  set('spent',fmt(M.spent)); set('budget',`/ ${fmt(M.budget)}`);
+  set('spent',fm(M.spent)); set('budget',`/ ${fm(M.budget)}`);
   set('spentPct',`ใช้ไปแล้ว ${fmt(M.spent/M.budget*100)}%`);
-  set('overDays',isFinite(M.over)?`ใช้เกินวันละ ${fmt(M.overCap)} บาท มา ${M.over} วัน`:'');
+  set('overDays',isFinite(M.over)?`ใช้เกินวันละ ${fm(M.overCap)} บาท มา ${M.over} วัน`:'');
   const shown=M.cats.filter(c=>c.s>0).sort((a,b)=>b.d-a.d).slice(0,3), mx=Math.max(1,...shown.map(c=>Math.max(c.s,c.u||0)));
   const catBox=$('cats'); catBox.textContent='';
   shown.forEach(c=>{const d=document.createElement('div');d.className='cat';
     d.innerHTML=`<div class="row"><b style="font-size:14.5px"></b><span class="num" style="font-size:14px"><b></b> <span style="font-size:12px;color:#8C8C8C"></span></span></div><div class="pair"><div class="track"><div class="fill" style="--w:${(c.s/mx*100).toFixed(1)}%"></div></div><div class="track prev"><div class="fill" style="--w:${(Math.max(0,c.u)/mx*100).toFixed(1)}%"></div></div></div>`;
-    const b=d.querySelectorAll('b');b[0].textContent=c.t;b[1].textContent=fmt(c.s);d.querySelector('.row span span').textContent=isFinite(c.u)?`ปกติ ${fmt(c.u)}`:'';catBox.appendChild(d)});
+    const b=d.querySelectorAll('b');b[0].textContent=c.t;b[1].textContent=fm(c.s);d.querySelector('.row span span').textContent=isFinite(c.u)?`ปกติ ${fm(c.u)}`:'';catBox.appendChild(d)});
   const top=shown[0];
   const ratio=top&&top.u>0?top.s/top.u:NaN, cname=top?(CAT[top.t]||top.t):'';
-  set('sysToday',top&&top.d>0?(ratio>=1.5?`${cname}รอบนี้ ${ratio>=Math.round(ratio)?'':'เกือบ '}${Math.round(ratio)} เท่าของปกติ`:`${cname}รอบนี้ สูงกว่าปกติ ${fmt(top.d)} บาท`):'รอบนี้ไม่มีหมวดไหนเกินปกติ');
+  set('sysToday',top&&top.d>0?(ratio>=1.5?`${cname}รอบนี้ ${ratio>=Math.round(ratio)?'':'เกือบ '}${Math.round(ratio)} เท่าของปกติ`:`${cname}รอบนี้ สูงกว่าปกติ ${fm(top.d)} บาท`):'รอบนี้ไม่มีหมวดไหนเกินปกติ');
   set('lastEntry',M.last?`อัปเดตจากชีต · รายการล่าสุด ${thDate(M.last,false)}`:'');
   // main
   set('salaryIn',isFinite(M.salaryDays)?`เงินเดือนเข้าอีก ${M.salaryDays} วัน`:'—');
-  const free=isFinite(M.free)?M.free:M.cash-M.upcoming; set('cardTxt',fmt(M.upcoming)); set('cashTxt',fmt(M.cash));
+  const free=isFinite(M.free)?M.free:M.cash-M.upcoming; set('cardTxt',fm(M.upcoming)); set('cashTxt',fm(M.cash));
   const tot=Math.max(1,Math.max(M.cash,M.upcoming)), sp=$('cashSplit');
   sp.style.setProperty('--a',Math.max(0,free/tot*100).toFixed(1)+'%'); sp.style.setProperty('--b',Math.min(100,Math.max(0,M.upcoming/tot*100)).toFixed(1)+'%');
   $('mainHero').style.setProperty('--glow',(0.06+0.26*Math.max(0,Math.min(1,free/Math.max(1,M.cash)))).toFixed(3));
   set('minLab',M.mainMinDate?`ต่ำสุดที่คาด · ${thDate(M.mainMinDate,false)}`:'ต่ำสุดที่คาด');
   const gt=N(M.goal[0]), gw=(M.goal[1]||'').trim();
   $('mainGoal').style.display=isFinite(gt)?'':'none';
-  set('goalLab',`Main กลับถึง ${fmt(gt)}`); set('goalWhen',gw?(/^\d|^[ก-ฮ]/.test(gw)&&!/ไม่/.test(gw)?'ราว '+gw:gw):'—');
-  set('goalNow',`NET ตอนนี้ ${fmt(M.net)}`); set('goalTarget',fmt(gt));
+  set('goalLab',`Main กลับถึง ${fm(gt)}`); set('goalWhen',gw?(/^\d|^[ก-ฮ]/.test(gw)&&!/ไม่/.test(gw)?'ราว '+gw:gw):'—');
+  set('goalNow',`NET ตอนนี้ ${fm(M.net)}`); set('goalTarget',fm(gt));
   $('goalTrack').style.setProperty('--w',(isFinite(gt)&&gt>0?Math.max(0,Math.min(100,M.net/gt*100)):0).toFixed(1)+'%');
   set('cmpTxt',cmpText(M));
   const evb=$('events'); evb.textContent='';
   M.events.filter(x=>x.d>=M.today).sort((a,b)=>a.d-b.d).forEach(x=>{const plus=/เงินเดือน/.test(x.label);const d=document.createElement('div');d.className='mev '+(plus?'in':'out');
-    const a=document.createElement('span');a.className='d';a.textContent=thDate(x.d,false);const l=document.createElement('span');l.className='l';l.textContent=x.label;const v=document.createElement('span');v.className='a num';v.textContent=(plus?'+':'−')+fmt(x.amt);d.append(a,l,v);evb.appendChild(d)});
+    const a=document.createElement('span');a.className='d';a.textContent=thDate(x.d,false);const l=document.createElement('span');l.className='l';l.textContent=x.label;const v=document.createElement('span');v.className='a num';v.textContent=(plus?'+':'−')+fm(x.amt);d.append(a,l,v);evb.appendChild(d)});
   // future
   set('monthsLeft',`อีก ${M.nGoal} เดือนถึงอายุ ${M.ageGoal}`);
-  set('lateLine',`ถึง ${fmt(M.goal1)} ตอนอายุ ${fmt(M.planAge,1)} แทนที่จะเป็น ${M.ageGoal}`);
-  set('planALab',`แผน A · ลงทุนเพิ่มเดือนละ ${fmt(M.extra)}`); set('planAAge',`ถึงเป้าตอนอายุ ${M.ageGoal}`);
-  set('goal',fmt(M.goal1)); set('ontime',`รวมเดือนละ ${fmt(M.ontime)} บาท`);
-  set('gap',`ขาด ${fmt(M.gap)}`); set('planBPct',`${fmt(M.planAt/M.goal1*100)}% ของเป้าหมาย`);
+  set('lateLine',`ถึง ${fm(M.goal1)} ตอนอายุ ${fmt(M.planAge,1)} แทนที่จะเป็น ${M.ageGoal}`);
+  set('planALab',`แผน A · ลงทุนเพิ่มเดือนละ ${fm(M.extra)}`); set('planAAge',`ถึงเป้าตอนอายุ ${M.ageGoal}`);
+  set('goal',fm(M.goal1)); set('ontime',`รวมเดือนละ ${fm(M.ontime)} บาท`);
+  set('gap',`ขาด ${fm(M.gap)}`); set('planBPct',`${fmt(M.planAt/M.goal1*100)}% ของเป้าหมาย`);
   const mo=$('months');if(mo.children.length!==M.nGoal){mo.textContent='';for(let i=0;i<M.nGoal;i++){const e=document.createElement('i');if(i===0)e.className='now';e.style.transitionDelay=(i*12)+'ms';mo.appendChild(e)}}
   // geometry
   $('peakFill').style.setProperty('--w',(M.peakRatio*100).toFixed(1)+'%');
@@ -548,7 +557,7 @@ function cmpText(M){
   if(k<=0)return `เริ่มวัด ${thDate(t0,false)}`;
   const p=P.find(x=>days(x.d,M.today)===0);if(!p)return 'พ้นช่วงที่วัด';
   const df=Math.round(M.net-p.v);
-  return Math.abs(df)<100?'ตรงตามที่คาด':df<0?`ต่ำกว่าที่คาด ${fmt(-df)}`:`สูงกว่าที่คาด ${fmt(df)}`;
+  return Math.abs(df)<100?'ตรงตามที่คาด':df<0?`ต่ำกว่าที่คาด ${fm(-df)}`:`สูงกว่าที่คาด ${fm(df)}`;
 }
 function curve(P){
   let d=`M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
@@ -584,13 +593,13 @@ function drawMain(M,animate){
 <path class="sheen" id="mSh" d="${pp}" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
 ${fp?`<path class="fl" id="mFl" d="${fp}" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>`:''}
 <circle id="mHead" r="14" fill="url(#mHd)" opacity="0"/>
-<circle cx="${past[0][0].toFixed(1)}" cy="${past[0][1].toFixed(1)}" r="4" fill="#8C8C8C"/><text x="${(past[0][0]+8).toFixed(1)}" y="${(past[0][1]-10).toFixed(1)}" class="pkt num">${fmt(C[0].v)}</text>
+<circle cx="${past[0][0].toFixed(1)}" cy="${past[0][1].toFixed(1)}" r="4" fill="#8C8C8C"/><text x="${(past[0][0]+8).toFixed(1)}" y="${(past[0][1]-10).toFixed(1)}" class="pkt num">${fm(C[0].v)}</text>
 <line class="td" x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${base}" stroke="#fff" stroke-opacity=".18"/>
 <circle class="rp" cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="7" fill="none" stroke="#fff"/><circle class="rp b" cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="7" fill="none" stroke="#fff"/>
 <circle class="dot" cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="6.5" fill="#fff"/>
 ${G.map((g,i)=>`<g class="mk" data-i="${i}" data-x="${X(g.start).toFixed(1)}" role="button" aria-label="รายจ่ายก้อนใหญ่ ${thDate(g.start,false)}"><circle r="14" fill="transparent"/><circle r="9" fill="#000" stroke="#fff" stroke-width="1.4"/><text y="4" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">!</text></g>`).join('')}
 ${bill&&fp?`<g class="mk fut" data-x="${X(bill.d).toFixed(1)}"><circle r="7" fill="#000" stroke="#8C8C8C" stroke-width="1.4" stroke-dasharray="2 2"/></g>`:''}
-${G.map((g,i)=>{const h=30+g.top.length*20;return `<g class="tip" id="mTip${i}"><rect width="184" height="${h}" rx="12" fill="#151515" stroke="rgba(255,255,255,.14)"/><text x="12" y="20" fill="#8C8C8C" font-size="11" font-weight="600">${thDate(g.start,false)}${days(g.start,g.end)?'–'+thDate(g.end,false):''} · ออก ${fmt(g.sum)}</text>${g.top.map(([k,v],j)=>`<text x="12" y="${42+j*20}" fill="${j?'#D6D6D6':'#fff'}" font-size="12.5" font-weight="${j?400:600}">${esc(k)}</text><text x="172" y="${42+j*20}" fill="${j?'#D6D6D6':'#fff'}" font-size="12.5" font-weight="${j?700:800}" text-anchor="end">${fmt(v)}</text>`).join('')}</g>`}).join('')}
+${G.map((g,i)=>{const h=30+g.top.length*20;return `<g class="tip" id="mTip${i}"><rect width="184" height="${h}" rx="12" fill="#151515" stroke="rgba(255,255,255,.14)"/><text x="12" y="20" fill="#8C8C8C" font-size="11" font-weight="600">${thDate(g.start,false)}${days(g.start,g.end)?'–'+thDate(g.end,false):''} · ออก ${fm(g.sum)}</text>${g.top.map(([k,v],j)=>`<text x="12" y="${42+j*20}" fill="${j?'#D6D6D6':'#fff'}" font-size="12.5" font-weight="${j?400:600}">${esc(k)}</text><text x="172" y="${42+j*20}" fill="${j?'#D6D6D6':'#fff'}" font-size="12.5" font-weight="${j?700:800}" text-anchor="end">${fm(v)}</text>`).join('')}</g>`}).join('')}
 ${ms.join('')}</svg>`;
   const pl_=$('mPl'), pg=$('mPg'), hd=$('mHead'), rect=$('mRect'), L=pl_.getTotalLength();
   $('mSh').style.setProperty('--L',L.toFixed(0)); $('mSh').style.strokeDasharray=`40 ${L.toFixed(0)}`;
@@ -609,12 +618,12 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 document.addEventListener('click',()=>document.querySelectorAll('#mainChart .tip.on').forEach(t=>t.classList.remove('on')));
 
 /* ---------- level up ---------- */
-const LVPERKS=n=>[`สถานะ ${(LV.find(l=>l[1]===n)||[])[2]||'ระดับ '+n}`,'วงแหวนหน้า Core เริ่มรอบใหม่',`ด่านต่อไป ${fmt(((LV.find(l=>l[1]===n+1)||[])[0])||NaN)}`];
+const LVPERKS=n=>[`สถานะ ${(LV.find(l=>l[1]===n)||[])[2]||'ระดับ '+n}`,'วงแหวนหน้า Core เริ่มรอบใหม่',`ด่านต่อไป ${fm(((LV.find(l=>l[1]===n+1)||[])[0])||NaN)}`];
 function showLevel(n,preview){
   const L=LV.find(l=>l[1]===n)||[NaN,n,'ระดับ '+n];
-  $('lvNum').textContent=n; $('lvTitle').textContent=L[2]; $('lvAt').textContent=`Net worth ${fmt(L[0])} บาท`;
-  $('lvTag').textContent=preview?`ตัวอย่าง · จะขึ้นเมื่อ Net worth ถึง ${fmt(L[0])}`:'ขึ้นระดับ';
-  $('lvSys').textContent=preview?`อีก ${fmt(model.toNext)} บาท`:'คุณทำได้ตามที่พูดไว้';
+  $('lvNum').textContent=n; $('lvTitle').textContent=L[2]; $('lvAt').textContent=`Net worth ${fm(L[0])} บาท`;
+  $('lvTag').textContent=preview?`ตัวอย่าง · จะขึ้นเมื่อ Net worth ถึง ${fm(L[0])}`:'ขึ้นระดับ';
+  $('lvSys').textContent=preview?`อีก ${fm(model.toNext)} บาท`:'คุณทำได้ตามที่พูดไว้';
   const ul=$('lvList');ul.textContent='';LVPERKS(n).forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
   const dust=$('lvDust');if(!dust.children.length)for(let i=0;i<16;i++){const p=document.createElement('i');p.className='p';const s=2+Math.random()*3;Object.assign(p.style,{left:Math.random()*100+'%',top:(60+Math.random()*40)+'%',width:s+'px',height:s+'px',animationDelay:-(Math.random()*7)+'s'});dust.appendChild(p)}
   $('lvup').classList.add('on'); $('lvClose').focus();
@@ -625,7 +634,7 @@ function checkLevel(M){const prev=store.get('c1.level');if(prev&&M.lv[1]>prev)sh
 function openBubbles(){
   const M=model;if(!M||!M.funds.length)return;
   const box=$('bub'), F=$('bubField'); box.classList.remove('off'); box.classList.add('on');
-  const total=isFinite(M.nwTotal)?M.nwTotal:M.funds.reduce((s,x)=>s+x.v,0); $('bubTotal').textContent=fmt(total);
+  const total=isFinite(M.nwTotal)?M.nwTotal:M.funds.reduce((s,x)=>s+x.v,0); $('bubTotal').textContent=fm(total);
   const groups=[...new Set(M.funds.map(x=>x.g))], order=['INVESTING','EMERG + USD','CASH FUNDS'], TH={'INVESTING':'ลงทุน','EMERG + USD':'ฉุกเฉิน + USD','CASH FUNDS':'เงินสด'};
   const gi=g=>{const k=order.indexOf(g);return k<0?2:k};
   $('bubLegend').innerHTML=groups.slice().sort((a,b)=>gi(a)-gi(b)).map(g=>`<span><i class="bb-dot" style="background:${['#fff','#8C8C8C','#262626'][gi(g)]};${gi(g)===2?'border:1px solid #666':''}"></i>${esc(TH[g]||g)}</span>`).join('');
@@ -640,8 +649,8 @@ function openBubbles(){
     }
     {const x0=Math.min(...B.map(b=>b.x-b.r)),x1=Math.max(...B.map(b=>b.x+b.r)),y0=Math.min(...B.map(b=>b.y-b.r)),y1=Math.max(...B.map(b=>b.y+b.r)),sx=(W-(x1-x0))/2-x0,sy=(H-(y1-y0))/2-y0;B.forEach(b=>{b.x+=sx;b.y+=sy})}
     F.innerHTML=B.map((b,i)=>{const fs=Math.max(13,Math.min(30,b.r*.34)),pct=b.v/sum*100,small=b.r<46;
-      return `<div class="bb g${gi(b.g)}" role="button" tabindex="0" aria-label="${esc(b.n)} ${fmt(b.v)} บาท" style="width:${(b.r*2).toFixed(0)}px;height:${(b.r*2).toFixed(0)}px;--x:${(b.x-b.r).toFixed(1)}px;--y:${(b.y-b.r).toFixed(1)}px;--d:${(i*90+60)}ms;--t:${(5.5+(i%4)*1.3).toFixed(1)}s;--fx:${(4+(i*7)%5).toFixed(0)}px;--fy:${(5+(i*5)%4).toFixed(0)}px">
-<span class="bn" style="font-size:${small?10:Math.max(11,Math.min(14,b.r*.15)).toFixed(0)}px">${esc(b.n)}</span><span class="bv num" style="font-size:${fs.toFixed(0)}px">${fmt(b.v)}</span>${small?'':`<span class="bp num" style="font-size:${Math.max(10,Math.min(13,b.r*.13)).toFixed(0)}px">${pct<1?'<1':fmt(pct)}%</span>`}</div>`}).join('');
+      return `<div class="bb g${gi(b.g)}" role="button" tabindex="0" aria-label="${esc(b.n)} ${fm(b.v)} บาท" style="width:${(b.r*2).toFixed(0)}px;height:${(b.r*2).toFixed(0)}px;--x:${(b.x-b.r).toFixed(1)}px;--y:${(b.y-b.r).toFixed(1)}px;--d:${(i*90+60)}ms;--t:${(5.5+(i%4)*1.3).toFixed(1)}s;--fx:${(4+(i*7)%5).toFixed(0)}px;--fy:${(5+(i*5)%4).toFixed(0)}px">
+<span class="bn" style="font-size:${small?10:Math.max(11,Math.min(14,b.r*.15)).toFixed(0)}px">${esc(b.n)}</span><span class="bv num" style="font-size:${fs.toFixed(0)}px">${fm(b.v)}</span>${small?'':`<span class="bp num" style="font-size:${Math.max(10,Math.min(13,b.r*.13)).toFixed(0)}px">${pct<1?'<1':fmt(pct)}%</span>`}</div>`}).join('');
     F.querySelectorAll('.bb').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),520)}));
   });
 }
@@ -666,15 +675,15 @@ function report(M){
     pace>1?`ใช้เงินเร็วกว่าแผน ${fmt(pace,1)} เท่า หยุดก่อน`:'ตัวเลขกำลังลง หยุดรายจ่ายที่ไม่จำเป็น'][t];
   const warns=[];
   if(pace>1)warns.push(t===2?`ใช้งบรอบนี้ไปแล้ว ${usedPct}% แต่รอบเพิ่งผ่าน ${elapsed}%`:`ใช้งบไป ${usedPct}% ขณะที่รอบผ่านไป ${elapsed}%`);
-  if(topCat)warns.push(`${catName(topCat)} สูงกว่าปกติ ${fmt(topCat.d)} บาท`);
-  if(M.bill){const bd=days(M.today,M.bill.d);warns.push(`${M.bill.label} ${fmt(M.bill.amt)} ครบกำหนดอีก ${bd} วัน (${thDate(M.bill.d,false)})`)}
-  if(mainLow)warns.push(`Main จะลงไปต่ำสุด ${fmt(M.mainMin)} วันที่ ${thDate(M.mainMinDate,false)} ต่ำกว่าขั้นต่ำ ${fmt(M.mainFloor)}`);
+  if(topCat)warns.push(`${catName(topCat)} สูงกว่าปกติ ${fm(topCat.d)} บาท`);
+  if(M.bill){const bd=days(M.today,M.bill.d);warns.push(`${M.bill.label} ${fm(M.bill.amt)} ครบกำหนดอีก ${bd} วัน (${thDate(M.bill.d,false)})`)}
+  if(mainLow)warns.push(`Main จะลงไปต่ำสุด ${fm(M.mainMin)} วันที่ ${thDate(M.mainMinDate,false)} ต่ำกว่าขั้นต่ำ ${fm(M.mainFloor)}`);
   const tips=[];
-  if(isFinite(M.perDay))tips.push([`ใช้ได้วันละ ${fmt(M.perDay)} บาท จนจบรอบ`,`คุมให้ไม่เกินวันละ ${fmt(M.perDay)} บาท จนจบรอบ`,(isFinite(M.salaryDays)?`ใช้ไม่เกินวันละ ${fmt(M.perDay)} บาท จนถึง ${thDate(new Date(M.today.getTime()+M.salaryDays*864e5),false)}`:`ใช้ไม่เกินวันละ ${fmt(M.perDay)} บาท จนจบรอบ`)][t]);
+  if(isFinite(M.perDay))tips.push([`ใช้ได้วันละ ${fm(M.perDay)} บาท จนจบรอบ`,`คุมให้ไม่เกินวันละ ${fm(M.perDay)} บาท จนจบรอบ`,(isFinite(M.salaryDays)?`ใช้ไม่เกินวันละ ${fm(M.perDay)} บาท จนถึง ${thDate(new Date(M.today.getTime()+M.salaryDays*864e5),false)}`:`ใช้ไม่เกินวันละ ${fm(M.perDay)} บาท จนจบรอบ`)][t]);
   if(topCat)tips.push([`ระวัง${catName(topCat)} ไม่ให้เกินปกติ`,`ลด${catName(topCat)} ให้กลับมาใกล้ปกติ`,`งด${catName(topCat)} จนจบรอบ`][t]);
   const gt=N(M.goal[0]), gw=(M.goal[1]||'').trim();
-  if(mainLow&&isFinite(gt)&&gw&&!/ไม่/.test(gw))tips.push(t===2?`ห้ามมีรายจ่ายก้อนใหญ่จนกว่า Main จะกลับถึง ${fmt(gt)} (ราว ${gw})`:`เลี่ยงรายจ่ายก้อนใหญ่จนกว่า Main จะกลับถึง ${fmt(gt)} (ราว ${gw})`);
-  else if(isFinite(M.toNext)&&M.toNext>0)tips.push(`อีก ${fmt(M.toNext)} บาทถึง ${fmt(M.nextAt)}`);
+  if(mainLow&&isFinite(gt)&&gw&&!/ไม่/.test(gw))tips.push(t===2?`ห้ามมีรายจ่ายก้อนใหญ่จนกว่า Main จะกลับถึง ${fm(gt)} (ราว ${gw})`:`เลี่ยงรายจ่ายก้อนใหญ่จนกว่า Main จะกลับถึง ${fm(gt)} (ราว ${gw})`);
+  else if(isFinite(M.toNext)&&M.toNext>0)tips.push(`อีก ${fm(M.toNext)} บาทถึง ${fm(M.nextAt)}`);
   return {t,open,dNw,dPct,prevName,warns:warns.slice(0,3),tips:tips.slice(0,3),usedPct};
 }
 let srTimer=0;
@@ -685,8 +694,8 @@ function openReport(){
   const at=M.at?new Date(M.at):new Date(); $('srTime').textContent=`${thDate(M.today,false)} · ${at.getHours()}:${String(at.getMinutes()).padStart(2,'0')} น.`;
   const sec=(hd,html)=>`<div class="srs"><div class="hd">${hd}</div>${html}</div>`;
   B.innerHTML=`<div class="sro"><span id="srOpen"></span><i class="cur"></i></div>`+
-    sec('สถานะ',`<div class="srrow"><span>ต่ำกว่าจุดสูงสุด</span><b class="num">${fmt(Math.abs(M.lossPct*100),0)}%</b></div><div class="srrow"><span>Main เหลือจริงหลังจ่ายทุกอย่าง</span><b class="num">${fmt(M.free)}</b></div><div class="srrow"><span>งบใช้จ่ายรอบนี้ · วันที่ ${M.dayOf} จาก ${M.cycleDays}</span><b class="num">ใช้ไป ${isFinite(R.usedPct)?R.usedPct:'—'}%</b></div>`)+
-    (isFinite(R.dNw)?sec(`เทียบ ${R.prevName}`,`<div class="srdelta"><span class="v num">${R.dNw<0?'−':'+'}${fmt(Math.abs(R.dNw))}</span><span class="p num">${R.dNw<0?'−':'+'}${fmt(Math.abs(R.dPct),1)}%</span></div><div class="srnote num">${fmt(M.nwPrev)} → ${fmt(M.nwNow)}</div>`):'')+
+    sec('สถานะ',`<div class="srrow"><span>ต่ำกว่าจุดสูงสุด</span><b class="num">${fmt(Math.abs(M.lossPct*100),0)}%</b></div><div class="srrow"><span>Main เหลือจริงหลังจ่ายทุกอย่าง</span><b class="num">${fm(M.free)}</b></div><div class="srrow"><span>งบใช้จ่ายรอบนี้ · วันที่ ${M.dayOf} จาก ${M.cycleDays}</span><b class="num">ใช้ไป ${isFinite(R.usedPct)?R.usedPct:'—'}%</b></div>`)+
+    (isFinite(R.dNw)?sec(`เทียบ ${R.prevName}`,`<div class="srdelta"><span class="v num">${R.dNw<0?'−':'+'}${fm(Math.abs(R.dNw))}</span><span class="p num">${R.dNw<0?'−':'+'}${fmt(Math.abs(R.dPct),1)}%</span></div><div class="srnote num">${fm(M.nwPrev)} → ${fm(M.nwNow)}</div>`):'')+
     (R.warns.length?sec('คำเตือน',R.warns.map(x=>`<div class="sri w"><span class="m">!</span><span>${esc(x)}</span></div>`).join('')):'')+
     (R.tips.length?sec('คำแนะนำ',R.tips.map((x,i)=>`<div class="sri"><span class="m">${i+1}</span><span>${esc(x)}</span></div>`).join('')):'');
   const el=$('srOpen'), txt=R.open, sp=[38,30,22][R.t]; let i=0; clearInterval(srTimer);
@@ -703,6 +712,15 @@ $('lvClose').onclick=()=>$('lvup').classList.remove('on');
 $('lvPill').onclick=()=>{if(model&&model.nextLv)showLevel(model.nextLv[1],true)};
 addEventListener('keydown',e=>{if(e.key==='Escape')$('lvup').classList.remove('on')});
 
+/* ---------- hide money ---------- */
+{
+ const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+ const EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.6A10.6 10.6 0 0 1 12 5.5c6.4 0 10 6.5 10 6.5a17 17 0 0 1-2.7 3.4M6.6 6.6C3.7 8.4 2 12 2 12s3.6 6.5 10 6.5c1.8 0 3.4-.5 4.8-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
+ const paint=()=>{document.documentElement.classList.toggle('hid',HIDE);document.querySelectorAll('.eye').forEach(b=>{b.innerHTML=HIDE?EYE_OFF:EYE;b.setAttribute('aria-label',HIDE?'แสดงตัวเลขเงิน':'ซ่อนตัวเลขเงิน');b.setAttribute('aria-pressed',String(HIDE))})};
+ document.querySelectorAll('#pager .top').forEach(t=>{const r=t.lastElementChild,w=document.createElement('div');w.className='tr';t.appendChild(w);if(r&&!r.classList.contains('logo'))w.appendChild(r);const b=document.createElement('button');b.type='button';b.className='eye';w.appendChild(b);
+  b.addEventListener('click',()=>{HIDE=!HIDE;store.set('c1.hide',HIDE);paint();if(navigator.vibrate)navigator.vibrate(8);if(model)render(model)})});
+ paint();
+}
 /* ---------- Rank: wealth tower ---------- */
 const RK=(()=>{
 const W=393,FH=180,IH=168,NF=8,BH=FH*NF,PADB=250,SH=BH+PADB,PAR=.42;
@@ -977,11 +995,11 @@ function data(M){
  document.getElementById('rkFl').textContent=fl+1;
  for(let i=0;i<NF;i++){const t=document.getElementById('rktg'+i);t.classList.toggle('rk-me',i===fl);document.getElementById('rktn'+i).textContent=NAME[i]+(i===fl?' · คุณอยู่ที่นี่':'')}
  const nx=fl+1, gtEl=document.getElementById('rkGt');
- if(nx<NF){document.getElementById('rkNextL').textContent=`ขึ้นชั้น ${nx+1} · ${NAME[nx]}`;document.getElementById('rkNext').textContent='อีก '+fmtB(TH[nx]-nw);
+ if(nx<NF){document.getElementById('rkNextL').textContent=`ขึ้นชั้น ${nx+1} · ${NAME[nx]}`;document.getElementById('rkNext').textContent='อีก '+(HIDE?MASK:fmtB(TH[nx]-nw));
   const lo=fl===0?0:TH[fl];gtEl.dataset.w=(cl((nw-lo)/(TH[nx]-lo),0,1)*100).toFixed(1)}
  else{document.getElementById('rkNextL').textContent='คุณอยู่ชั้นบนสุดแล้ว';document.getElementById('rkNext').textContent='';gtEl.dataset.w=100}
  const dg=TH[7]-nw;document.getElementById('rkDreamL').textContent=fl<7?'ถึงชั้น 8 ชีวิตที่คุณต้องการ':'ชีวิตที่คุณต้องการ';
- document.getElementById('rkDream').textContent=fl<7?`อีก ${(dg/1e6).toFixed(1)} ล้าน`+(nw>0?` · ${fmtB(TH[7]/nw)} เท่า`:''):'ถึงแล้ว';
+ document.getElementById('rkDream').textContent=fl<7?(HIDE?`อีก ${MASK}`:`อีก ${(dg/1e6).toFixed(1)} ล้าน`+(nw>0?` · ${fmtB(TH[7]/nw)} เท่า`:'')):'ถึงแล้ว';
 }
 function startIntro(kind,from){
  shown=Array(NF).fill(null);chipAt=-1;burstAt=-1;barAt=-1;upAt=-1;document.getElementById('rkGt').style.width='0%';
@@ -1140,7 +1158,7 @@ addEventListener('resize',()=>go(cur,false));
 
 /* ---------- data (Google Apps Script endpoint) ---------- */
 function status(msg,btn){const s=$('status');s.textContent='';if(!msg){s.classList.remove('on');return}const p=document.createElement('div');p.textContent=msg;s.appendChild(p);if(btn){const b=document.createElement('button');b.className='btn';b.type='button';b.textContent=btn.t;b.onclick=btn.f;s.appendChild(b)}s.classList.add('on')}
-function fresh(t){if(!t)return;const d=new Date(t);set('fresh',`ข้อมูลจากชีต ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} น. · แตะเพื่ออัปเดต · v19`)}
+function fresh(t){if(!t)return;const d=new Date(t);set('fresh',`ข้อมูลจากชีต ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} น. · แตะเพื่ออัปเดต · v20`)}
 const KEY='c1.src';
 const pick=t=>{t=decodeURIComponent(String(t||'')).trim();const m=t.match(/macros\/s\/([A-Za-z0-9_-]{30,})/)||t.match(/#([A-Za-z0-9_-]{30,})/)||t.match(/^([A-Za-z0-9_-]{30,})$/);return m?m[1]:null};
 {const h=pick(location.hash);if(h)store.set(KEY,h)}
