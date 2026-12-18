@@ -301,7 +301,6 @@ nav button:focus-visible,.pill:focus-visible,.btn:focus-visible{outline:2px soli
 .rk-wrap{padding-top:calc(env(safe-area-inset-top) + 66px);overflow:hidden;background:#000}
 .rk-bld{position:relative;width:393px;height:1690px;transform-origin:0 0}
 .rk-layer{position:absolute;left:0;top:0}
-#rkbg{will-change:transform}
 .rk-dim{position:absolute;left:0;width:393px;background:#000;pointer-events:none;z-index:1;opacity:.75}
 .rk-tag{position:absolute;left:10px;z-index:2;display:flex;align-items:center;gap:8px;padding:4px 10px 4px 8px;border-radius:10px;background:rgba(12,12,12,.78);border:1px solid rgba(255,255,255,.12);opacity:0;white-space:nowrap}
 .rk-tag i{font-style:normal;font-size:17px;font-weight:400;line-height:1;letter-spacing:-.3px;color:#BDBDBD;font-variant-numeric:tabular-nums;padding-right:8px;border-right:1px solid rgba(255,255,255,.18)}
@@ -762,7 +761,7 @@ function body(o){
  if(o.hold)t+=`<g transform="translate(${f(af.e[0])} ${f(af.e[1])})">${o.hold}</g>`;
  return t;
 }
-function P(o){const s=o.s||1;return `<g${o.id?` id="${o.id}"`:''} transform="translate(${f(o.x)} ${f(o.y)})${o.rot?` rotate(${o.rot} 0 ${f(-14*s)})`:''} scale(${(o.flip?-1:1)*s} ${s})">${o.noShadow?'':`<ellipse cx="${o.sit?5:0}" cy=".4" rx="${o.sit?13:9}" ry="1.8" fill="#000" opacity=".35" filter="url(#sb)"/>`}<g class="pb">${body(o)}</g></g>`}
+function P(o){const s=o.s||1;return `<g${o.id?` id="${o.id}"`:''} transform="translate(${f(o.x)} ${f(o.y)})${o.rot?` rotate(${o.rot} 0 ${f(-14*s)})`:''} scale(${(o.flip?-1:1)*s} ${s})">${o.noShadow?'':`<ellipse cx="${o.sit?5:0}" cy=".4" rx="${o.sit?13:9}" ry="1.8" fill="url(#shd)" opacity="0.77"/>`}<g class="pb">${body(o)}</g></g>`}
 const PEOPLE={};function live(id,o){PEOPLE[id]=o;return P({...o,id})}
 function repose(id,patch,tr){const o=Object.assign({},PEOPLE[id],patch),g=$(id);if(!g)return;g.querySelector('.rk-pb').innerHTML=body(o);if(tr)g.setAttribute('transform',tr)}
 const gait=(ph,amp=20,flexK=34)=>{const th=amp*Math.sin(ph),th2=-th,fl=a=>4+flexK*Math.pow(Math.max(0,a),1.4);
@@ -785,11 +784,11 @@ function car(type,x,y,o={}){
   <path d="M0 -15 H90 V-10.5 H0Z" fill="#0A0A0A"/><path d="M8 -12 Q8 -24.5 20.5 -24.5 Q33 -24.5 33 -12 M57 -12 Q57 -24.5 69.5 -24.5 Q82 -24.5 82 -12" fill="#050505"/>
   <circle cx="86" cy="-26.5" r="3.4" fill="#F2F2F2"/><circle cx="86" cy="-26.5" r="3.4" fill="none" stroke="#5A5A5A"/><circle cx="78.5" cy="-34.6" r="1.3" fill="#BDBDBD"/><path d="M82 -20 h6" stroke="#8C8C8C" stroke-width="1.4"/>
   ${[18,47].map(x=>`<rect x="${x}" y="-31" width="1.6" height="3" fill="#5A5A5A"/>`).join('')}${wheel(20.5,-9,9.8)}${wheel(69.5,-9,9.8)}`}
- const sh=`<ellipse cx="${L/2}" cy="-.5" rx="${L/2+5}" ry="3.4" fill="#000" opacity=".55" filter="url(#sb)"/>`;
+ const sh=`<ellipse cx="${L/2}" cy="-.5" rx="${L/2+5}" ry="3.4" fill="url(#shd)" opacity="1.00"/>`;
  return `<g transform="translate(${x} ${y})${fl?` translate(${L} 0) scale(-1 1)`:''}">${G}${sh}${b}</g>`;
 }
-const tree=(x,y,r,c)=>`<ellipse cx="${x}" cy="${y}" rx="${r*.9}" ry="2" fill="#000" opacity=".35" filter="url(#sb)"/><path d="M${x} ${y} V${y-r*1.7}" stroke="${shade(c,-.3)}" stroke-width="${f(r*.2)}"/><g class="sway" data-x="${x}" data-y="${y}"><circle cx="${x}" cy="${y-r*2.05}" r="${r}" fill="${c}"/><circle cx="${x-r*.62}" cy="${y-r*1.55}" r="${r*.66}" fill="${c}"/><circle cx="${x+r*.66}" cy="${y-r*1.6}" r="${r*.62}" fill="${shade(c,-.12)}"/><circle cx="${x}" cy="${y-r*2.05}" r="${r}" fill="url(#leafL)"/></g>`;
-const shadowRect=(x,y,w)=>`<ellipse cx="${x+w/2}" cy="${y}" rx="${w/2+6}" ry="3" fill="#000" opacity=".4" filter="url(#sb)"/>`;
+const tree=(x,y,r,c)=>`<ellipse cx="${x}" cy="${y}" rx="${r*.9}" ry="2" fill="url(#shd)" opacity="0.77"/><path d="M${x} ${y} V${y-r*1.7}" stroke="${shade(c,-.3)}" stroke-width="${f(r*.2)}"/><g class="sway" data-x="${x}" data-y="${y}"><circle cx="${x}" cy="${y-r*2.05}" r="${r}" fill="${c}"/><circle cx="${x-r*.62}" cy="${y-r*1.55}" r="${r*.66}" fill="${c}"/><circle cx="${x+r*.66}" cy="${y-r*1.6}" r="${r*.62}" fill="${shade(c,-.12)}"/><circle cx="${x}" cy="${y-r*2.05}" r="${r}" fill="url(#leafL)"/></g>`;
+const shadowRect=(x,y,w)=>`<ellipse cx="${x+w/2}" cy="${y}" rx="${w/2+6}" ry="3" fill="url(#shd)" opacity="0.88"/>`;
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 /* ================= floors ================= */
 const ceilAO=`<rect width="${W}" height="18" fill="url(#ao)"/>`;
@@ -801,7 +800,7 @@ S[0]=()=>`${hole('#141414',[[252,46,52,44]])}<rect x="250" y="44" width="56" hei
  <path d="M30 40 q20 30 6 70" stroke="#1C1C1C" stroke-width="10" fill="none" opacity=".6"/><rect x="320" y="58" width="34" height="88" fill="#0E0E0E"/><rect x="322" y="60" width="30" height="86" fill="none" stroke="#242424"/><circle cx="327" cy="104" r="1.5" fill="#5A5A5A"/>
  ${flg('#0C0C0C','#151515')}<path d="M40 152 l30 6 M200 150 l20 10" stroke="#000" stroke-opacity=".5"/>
  <g id="f1glow"><circle cx="196" cy="44" r="120" fill="url(#warm)"/><ellipse cx="160" cy="150" rx="120" ry="10" fill="#fff" opacity=".05"/></g>
- <path d="M196 0V36" stroke="#3A3A3A" stroke-width="1.1"/><path d="M192 34h8v4h-8z" fill="#2A2A2A"/><circle cx="196" cy="42" r="4.6" fill="#fff"/><circle cx="196" cy="42" r="9" fill="#fff" opacity=".25" filter="url(#sb)"/>
+ <path d="M196 0V36" stroke="#3A3A3A" stroke-width="1.1"/><path d="M192 34h8v4h-8z" fill="#2A2A2A"/><circle cx="196" cy="42" r="4.6" fill="#fff"/><circle cx="196" cy="42" r="12" fill="url(#warm)"/>
  <g id="dust1"></g>
  <path d="M110 62 Q175 76 240 62" stroke="#3A3A3A" stroke-width=".8" fill="none"/>
  ${[[134,66,'#3E3E3E'],[168,71,'#2E2E2E'],[206,70,'#383838']].map(([x,y,c],i)=>`<g class="cloth" data-x="${x}" data-y="${y}"><path d="M-8 0 h16 l3 6 h-4 v15 h-14 v-15 h-4z" fill="${c}"/><path d="M-1 0 v21" stroke="#000" stroke-opacity=".2"/></g>`).join('')}
@@ -864,7 +863,7 @@ S[5]=()=>`${tree(26,146,16,'#5E5E5E')}${tree(340,146,14,'#5E5E5E')}
  <rect x="184" y="62" width="66" height="84" fill="#2A2A2A"/>${Array.from({length:11},(_,i)=>`<path d="M${187+i*6} 62v84" stroke="#4A4A4A" stroke-width="2"/>`).join('')}
  ${flg('#8C8C8C','#ABABAB')}<path d="M60 132 H270" stroke="#3A3A3A" stroke-width="1.4"/>${Array.from({length:14},(_,i)=>`<rect x="${62+i*15}" y="128" width="2" height="18" fill="#3A3A3A"/>`).join('')}
  ${car('lux',248,158,{c1:'#7A7A7A',c2:'#060606',tint:1})}
- <g id="walk6">${live('m6',{x:0,y:0,s:1,top:'#F4F4F4',bottom:'#5A5A5A',hair:'short',skin:'#9A9A9A',collar:'#9A9A9A',belt:1})}${live('w6',{x:16,y:0,s:.96,top:'#1E1E1E',dress:1,dressC:'#2A2A2A',hair:'long',skin:'#A8A8A8'})}<path id="leash" d="M-5 -20 Q-14 -8 -25 -9" stroke="#1A1A1A" stroke-width=".8" fill="none"/><g id="dog" transform="translate(-31 0)"><ellipse cx="0" cy=".3" rx="8" ry="1.6" fill="#000" opacity=".3" filter="url(#sb)"/><ellipse cx="0" cy="-8" rx="7.5" ry="3.8" fill="#2A2A2A"/><path d="M5 -10 q3 -5 6 -3 l1 3 q-3 2 -5 1z" fill="#2A2A2A"/><path d="M8 -13 l1 -3 1 3z" fill="#1A1A1A"/><g id="dlegs"></g><path id="tail" d="M-7 -9 q-5 -3 -6 -7" stroke="#2A2A2A" stroke-width="1.8" stroke-linecap="round" fill="none"/></g></g>`;
+ <g id="walk6">${live('m6',{x:0,y:0,s:1,top:'#F4F4F4',bottom:'#5A5A5A',hair:'short',skin:'#9A9A9A',collar:'#9A9A9A',belt:1})}${live('w6',{x:16,y:0,s:.96,top:'#1E1E1E',dress:1,dressC:'#2A2A2A',hair:'long',skin:'#A8A8A8'})}<path id="leash" d="M-5 -20 Q-14 -8 -25 -9" stroke="#1A1A1A" stroke-width=".8" fill="none"/><g id="dog" transform="translate(-31 0)"><ellipse cx="0" cy=".3" rx="8" ry="1.6" fill="url(#shd)" opacity="0.66"/><ellipse cx="0" cy="-8" rx="7.5" ry="3.8" fill="#2A2A2A"/><path d="M5 -10 q3 -5 6 -3 l1 3 q-3 2 -5 1z" fill="#2A2A2A"/><path d="M8 -13 l1 -3 1 3z" fill="#1A1A1A"/><g id="dlegs"></g><path id="tail" d="M-7 -9 q-5 -3 -6 -7" stroke="#2A2A2A" stroke-width="1.8" stroke-linecap="round" fill="none"/></g></g>`;
 S[6]=()=>`<path d="M300 146 Q296 110 304 74" stroke="#5A5A5A" stroke-width="3.4" fill="none"/><g class="palm" data-x="304" data-y="74">${[-150,-110,-70,-30,10,40].map(a=>`<path d="M304 74 q${f(Math.cos(a*R)*14)} ${f(Math.sin(a*R)*14-6)} ${f(Math.cos(a*R)*30)} ${f(Math.sin(a*R)*30+6)} q${f(-Math.cos(a*R)*12)} -3 ${f(-Math.cos(a*R)*30)} ${f(-Math.sin(a*R)*30-6)}" fill="#4A4A4A"/>`).join('')}</g>
  <rect x="50" y="24" width="272" height="5" fill="#1E1E1E"/><rect x="62" y="29" width="226" height="44" fill="url(#gls)"/>${[0,1,2,3,4].map(i=>`<path d="M${107+i*45} 29v44" stroke="#5A5A5A"/>`).join('')}
  <rect x="40" y="73" width="292" height="6" fill="#1E1E1E"/><rect x="78" y="79" width="190" height="67" fill="url(#warmWin)"/>${[0,1,2,3].map(i=>`<path d="M${116+i*38} 79v67" stroke="#5A5A5A"/>`).join('')}<rect x="268" y="79" width="40" height="67" fill="#E6E6E6"/><rect x="268" y="79" width="40" height="67" fill="url(#facade)"/>
@@ -899,16 +898,16 @@ S[7]=()=>`<g id="rays" transform="translate(306 34)">${Array.from({length:12},(_
 function bgSVG(){const H=1720;let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>
  <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1" gradientUnits="userSpaceOnUse" x2u="0" y2u="${H}"><stop offset="0" stop-color="#F4F4F4"/><stop offset=".15" stop-color="#CFCFCF"/><stop offset=".32" stop-color="#8E8E8E"/><stop offset=".46" stop-color="#4A4A4A"/><stop offset=".6" stop-color="#1A1A1A"/><stop offset=".75" stop-color="#070707"/><stop offset="1" stop-color="#020202"/></linearGradient>
  <linearGradient id="bldG" x1="0" y1="0" x2="0" y2="${H}" gradientUnits="userSpaceOnUse"><stop offset=".18" stop-color="#B4B4B4"/><stop offset=".34" stop-color="#7A7A7A"/><stop offset=".48" stop-color="#3A3A3A"/><stop offset=".62" stop-color="#121212"/><stop offset="1" stop-color="#050505"/></linearGradient>
- <filter id="bb"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="cb"><feGaussianBlur stdDeviation="6"/></filter></defs>
+ <radialGradient id="cloudG"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><filter id="bb"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="cb"><feGaussianBlur stdDeviation="6"/></filter></defs>
  <rect width="${W}" height="${H}" fill="url(#skyG)"/>`;
  seed=29;for(let i=0;i<40;i++){const x=rnd()*W,y=900+rnd()*800;s+=`<circle class="star" cx="${f(x)}" cy="${f(y)}" r="${f(.4+rnd()*.7)}" fill="#fff" opacity="${f(.2+rnd()*.5)}"/>`}
- s+=`<g id="clouds" filter="url(#cb)" opacity=".7">${[[40,110,70],[230,170,90],[120,250,60],[320,320,70]].map(([x,y,w])=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.22}" fill="#fff"/>`).join('')}</g>`;
+ s+=`<g id="clouds" opacity=".55">${[[40,110,70],[230,170,90],[120,250,60],[320,320,70]].map(([x,y,w])=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.22}" fill="url(#cloudG)"/>`).join('')}</g>`;
  // far layer
  let far='',x=-10;seed=5;while(x<W+10){const w=18+rnd()*34,top=330+rnd()*260;far+=`<rect x="${f(x)}" y="${f(top)}" width="${f(w)}" height="${f(H-top)}" fill="url(#bldG)" opacity=".55"/>`;x+=w+3}
  let near='';x=-20;seed=17;while(x<W+20){const w=26+rnd()*40,top=470+rnd()*330;near+=`<rect x="${f(x)}" y="${f(top)}" width="${f(w)}" height="${f(H-top)}" fill="url(#bldG)"/><rect x="${f(x)}" y="${f(top)}" width="${f(w)}" height="2" fill="#fff" opacity=".08"/>`;
   for(let yy=top+8;yy<H;yy+=11)for(let xx=x+4;xx<x+w-5;xx+=8){const night=yy>760;if(rnd()<(night?.28:.06))near+=`<rect class="bw" x="${f(xx)}" y="${f(yy)}" width="4" height="5" fill="#fff" opacity="${f(night?.35+rnd()*.5:.25)}"/>`}
   x+=w+4}
- s+=`<g filter="url(#bb)">${far}</g><g>${near}</g></svg>`;return s}
+ s+=`<g opacity=".8">${far}</g><g>${near}</g></svg>`;return s}
 const defs=`<defs>
  <linearGradient id="tshade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".32"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
  <radialGradient id="warm"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
@@ -936,6 +935,7 @@ const defs=`<defs>
  <radialGradient id="coinH"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
  <radialGradient id="coinG" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#D9D9D9"/><stop offset="1" stop-color="#8C8C8C"/></radialGradient>
  <filter id="glow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <radialGradient id="shd"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset=".55" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
  <filter id="sb" x="-.5" y="-2" width="2" height="5"><feGaussianBlur stdDeviation="1.4"/></filter>
  <clipPath id="cf"><rect width="${W}" height="${IH}"/></clipPath>`;
 const sx=372,shaftTop=FT(7)+104,shaftBot=FT(1)+92;
@@ -988,13 +988,9 @@ function startIntro(kind,from){
  const t=(Date.now()-T0)/1000,b=tgt(floor);
  if(reduce){sec.scrollTop=b;intro=null;chipAt=t;barAt=t-9;return}
  const a=kind==='up'?Math.min(tgt(from),b):0,hold=kind==='up'?.9:1.1,d=kind==='up'?2.6:(floor>=5?1.6:3.2);
- sec.scrollTop=b;camY=a;const top=bld.offsetTop,pa=Math.max(0,(a-top)/k)*PAR,pb=Math.max(0,(b-top)/k)*PAR;
- const o={duration:d*1000,delay:hold*1000,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'};
- const an=b-a>1?[wrap.animate([{transform:`translateY(${(b-a).toFixed(1)}px)`},{transform:'translateY(0px)'}],o),bgEl.animate([{transform:`translateY(${pa.toFixed(1)}px)`},{transform:`translateY(${pb.toFixed(1)}px)`}],o)]:[];
- intro={a,b,t0:t+hold,d,kind,lock:kind==='up',an};
+ camY=a;sec.scrollTop=a;intro={a,b,t0:t+hold,d,kind,lock:kind==='up'};
 }
-function endIntro(user){if(!intro)return;let off=0;if(user&&intro.an.length){const m=new DOMMatrix(getComputedStyle(wrap).transform);off=m.m42}
- const fin=intro.b-off;intro.an.forEach(x=>x.cancel());wrap.style.transform='';intro=null;sec.scrollTop=fin}
+function endIntro(user){if(!intro)return;const fin=user?sec.scrollTop:intro.b;intro=null;sec.scrollTop=fin}
 function kick(animate){
  if(!isFinite(nw))return;const prev=store.get(KEYF);
  if(prev!=null&&floor>prev){store.set(KEYF,floor);startIntro('up',prev);return}
@@ -1008,13 +1004,13 @@ function loop(now){if(document.hidden||cur!==RIDX){loopOn=false;return}step(Math
 function upCard(t){let el=document.getElementById('rkUp');if(!el){el=document.createElement('div');el.id='rkUp';el.className='rk-up';document.getElementById('app').appendChild(el)}
  el.innerHTML=`<div class="rk-upc"><span>ขึ้นชั้นแล้ว</span><b class="num">${String(floor+1).padStart(2,'0')}</b><em>${NAME[floor]}</em></div>`;upAt=t}
 function step(t){
- let glide=false;if(intro){const u=cl((t-intro.t0)/intro.d,0,1);camY=intro.a+(intro.b-intro.a)*ease(u);glide=t>=intro.t0;
+ let glide=false;if(intro){const u=cl((t-intro.t0)/intro.d,0,1);camY=intro.a+(intro.b-intro.a)*ease(u);sec.scrollTop=camY;glide=t>=intro.t0;
   if(u>=1){const kd=intro.kind;endIntro(false);if(kd==='up'){burstAt=t;upCard(t)}chipAt=t+(kd==='up'?.2:0);barAt=t;glide=false}}
  else if(chipAt<0&&shown[floor]!=null){chipAt=t;barAt=t}
  {const g=document.getElementById('rkGt');g.style.width=(barAt<0?0:(+g.dataset.w||0)*easeOut(cl((t-barAt)/1.4,0,1))).toFixed(2)+'%'}
  if(upAt>=0){const el=document.getElementById('rkUp'),u=(t-upAt)/3.4;if(u>=1){el.style.opacity=0;upAt=-1}else{const o=u<.12?u/.12:u>.8?(1-u)/.2:1,sc=u<.12?.86+.17*(u/.12):u<.2?1.03-.03*((u-.12)/.08):1;el.style.opacity=o.toFixed(3);el.style.transform=`scale(${sc.toFixed(3)})`}}
  const v=view(),vis=i=>forceAll||(FT(i)<v.y+v.h&&FT(i)+FH>v.y);
- if(!intro)bgEl.style.transform=`translateY(${(Math.max(0,v.y)*PAR).toFixed(1)}px)`;
+ bgEl.style.transform=`translateY(${(Math.max(0,v.y)*PAR).toFixed(1)}px)`;
  for(let i=0;i<NF;i++){const c=FT(i)+FH/2-v.y;if(shown[i]==null&&c>30&&c<v.h-190/k)shown[i]=t;const s=shown[i],e=s==null?0:easeOut(cl((t-s)/.7,0,1)),tg=document.getElementById('rktg'+i),q=s==null?0:cl((t-s-.15)/.5,0,1);
   tg.style.opacity=q.toFixed(3);tg.style.transform=`translateY(${(6*(1-easeOut(q))).toFixed(2)}px)`;document.getElementById('rkdm'+i).style.opacity=(.75*(1-e)).toFixed(3)}
  // chip
@@ -1102,7 +1098,7 @@ addEventListener('resize',()=>go(cur,false));
 
 /* ---------- data (Google Apps Script endpoint) ---------- */
 function status(msg,btn){const s=$('status');s.textContent='';if(!msg){s.classList.remove('on');return}const p=document.createElement('div');p.textContent=msg;s.appendChild(p);if(btn){const b=document.createElement('button');b.className='btn';b.type='button';b.textContent=btn.t;b.onclick=btn.f;s.appendChild(b)}s.classList.add('on')}
-function fresh(t){if(!t)return;const d=new Date(t);set('fresh',`ข้อมูลจากชีต ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} น. · แตะเพื่ออัปเดต · v16`)}
+function fresh(t){if(!t)return;const d=new Date(t);set('fresh',`ข้อมูลจากชีต ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} น. · แตะเพื่ออัปเดต · v17`)}
 const KEY='c1.src';
 const pick=t=>{t=decodeURIComponent(String(t||'')).trim();const m=t.match(/macros\/s\/([A-Za-z0-9_-]{30,})/)||t.match(/#([A-Za-z0-9_-]{30,})/)||t.match(/^([A-Za-z0-9_-]{30,})$/);return m?m[1]:null};
 {const h=pick(location.hash);if(h)store.set(KEY,h)}
