@@ -1,4 +1,4 @@
-const C='c1-v18';
+const C='c1-v19';
 const F=['thai','latin'].flatMap(s=>[400,500,600,700,800].map(w=>`./fonts/sarabun-${s}-${w}-normal.woff2`));
 const SHELL=['./','./index.html','./manifest.webmanifest','./apple-touch-icon.png','./icon-192.png',...F];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});

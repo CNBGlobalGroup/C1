@@ -301,6 +301,7 @@ nav button:focus-visible,.pill:focus-visible,.btn:focus-visible{outline:2px soli
 .rk-wrap{padding-top:calc(env(safe-area-inset-top) + 66px);overflow:hidden;background:#000}
 .rk-bld{position:relative;width:393px;height:1690px;transform-origin:0 0}
 .rk-layer{position:absolute;left:0;top:0}
+#rkfg svg.rk-fl{will-change:transform}
 .rk-dim{position:absolute;left:0;width:393px;background:#000;pointer-events:none;z-index:1;opacity:.75}
 .rk-tag{position:absolute;left:10px;z-index:2;display:flex;align-items:center;gap:8px;padding:4px 10px 4px 8px;border-radius:10px;background:rgba(12,12,12,.78);border:1px solid rgba(255,255,255,.12);opacity:0;white-space:nowrap}
 .rk-tag i{font-style:normal;font-size:17px;font-weight:400;line-height:1;letter-spacing:-.3px;color:#BDBDBD;font-variant-numeric:tabular-nums;padding-right:8px;border-right:1px solid rgba(255,255,255,.18)}
@@ -940,20 +941,20 @@ const defs=`<defs>
  <clipPath id="cf"><rect width="${W}" height="${IH}"/></clipPath>`;
 const sx=372,shaftTop=FT(7)+104,shaftBot=FT(1)+92;
 const px=s=>s.replace(/id="(?!rk)/g,'id="rk').replace(/url\(#(?!rk)/g,'url(#rk').replace(/class="(?!rk-)/g,'class="rk-');
-let glideOn=false,snapReady=false,fgEl,snapsEl,forceAll=false,lastA=-1,barAt=-1,upAt=-1,sec,wrap,bld,bgEl,built=false,k=1,floor=1,nw=NaN,loopOn=false,T0=0,intro=null,want=null,burstAt=-1,chipAt=-1,shown=Array(NF).fill(null);
+let lastS=-1,glideOn=false,snapReady=false,fgEl,snapsEl,forceAll=false,lastA=-1,barAt=-1,upAt=-1,sec,wrap,bld,bgEl,built=false,k=1,floor=1,nw=NaN,loopOn=false,T0=0,intro=null,want=null,burstAt=-1,chipAt=-1,shown=Array(NF).fill(null);
 let coins=[],halos=[],birds=[],pile=[],dust=[],sways=[],cloths=[],stars=[],bws=[],palms=[],RL=0,rail;
 function build(){
  sec=document.getElementById('rank');wrap=document.getElementById('rkWrap');bld=document.getElementById('rkBld');
- let floors='';for(let i=0;i<NF;i++)floors+=`<g transform="translate(0 ${FT(i)})"><g clip-path="url(#cf)">${S[i]()}${ceilAO}<rect id="flash${i}" width="${W}" height="${IH}" fill="#fff" opacity="0"/></g><rect y="${IH}" width="${W}" height="${FH-IH}" fill="url(#slab)"/><rect y="${IH}" width="${W}" height="1" fill="#6A6A6A"/><rect y="${IH}" width="${W}" height="${FH-IH}" fill="url(#glassRef)" opacity=".5"/></g>`;
+ let floors='';for(let i=0;i<NF;i++)floors+=`<svg class="fl" width="${W}" height="${FH}" viewBox="0 0 ${W} ${FH}" style="position:absolute;left:0;top:${FT(i)}px"><g clip-path="url(#cf)">${S[i]()}${ceilAO}<rect id="flash${i}" width="${W}" height="${IH}" fill="#fff" opacity="0"/></g><rect y="${IH}" width="${W}" height="${FH-IH}" fill="url(#slab)"/><rect y="${IH}" width="${W}" height="1" fill="#6A6A6A"/><rect y="${IH}" width="${W}" height="${FH-IH}" fill="url(#glassRef)" opacity=".5"/><rect width="3" height="${FH}" fill="#2A2A2A"/></svg>`;
  const flDefs=[...FLG].map(q=>{const[a,b]=q.split('|');return `<linearGradient id="fl_${a.slice(1)}_${b.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`}).join('');
  const railD=`M${sx} ${shaftBot} V${shaftTop} Q${sx} ${shaftTop-16} ${sx-16} ${shaftTop-16} H342 V${FT(7)+134}`;
- const fg=`<svg width="${W}" height="${BH}" viewBox="0 0 ${W} ${BH}" aria-hidden="true">${defs}${flDefs}</defs>${floors}
- <rect x="0" y="0" width="3" height="${BH}" fill="#2A2A2A"/>
+ const dsvg=`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${defs}${flDefs}</defs></svg>`;
+ const OX=330,ov=`<svg width="${W-OX}" height="${BH}" viewBox="${OX} 0 ${W-OX} ${BH}" style="position:absolute;left:${OX}px;top:0" aria-hidden="true">
  <rect x="${sx-10}" y="${shaftTop}" width="20" height="${shaftBot-shaftTop+10}" rx="10" fill="#000" opacity=".25"/><rect x="${sx-10}" y="${shaftTop}" width="20" height="${shaftBot-shaftTop+10}" rx="10" fill="url(#tube)" stroke="#6A6A6A" stroke-width=".8"/>
  <path d="${railD}" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1" stroke-dasharray="2 7" id="railDash"/><path id="rail" d="${railD}" fill="none"/><g id="coins"></g>
- <g id="burst"></g>
- <g id="chip" opacity="0"><path id="chipLn" stroke="#fff" stroke-width="1.2" fill="none"/><g id="chipB"><rect x="-28" y="-12" width="56" height="24" rx="12" fill="#fff"/><circle id="chipDot" cx="-14" cy="0" r="3.8" fill="#000"/><text x="8" y="5" font-size="12.5" font-weight="800" fill="#000" text-anchor="middle" font-family="Sarabun">คุณ</text></g></g></svg>`;
- bld.innerHTML=`<div id="rkbg" class="rk-layer">${px(bgSVG())}</div><div id="rkfg" class="rk-layer">${px(fg)}</div>`+NAME.map((n,i)=>`<div class="rk-dim" id="rkdm${i}" style="top:${FT(i)}px;height:${IH}px"></div>`).join('')+NAME.map((n,i)=>`<div class="rk-tag${i>=5?' rk-lt':''}" id="rktg${i}" style="top:${FT(i)+10}px"><i>${String(i+1).padStart(2,'0')}</i><div><b id="rktn${i}">${n}</b><span>${SUB[i]}</span></div></div>`).join('');
+</svg>`;
+ const ch=`<svg id="chipSvg" width="${W}" height="${FH}" viewBox="0 0 ${W} ${FH}" style="position:absolute;left:0;top:0;overflow:visible" aria-hidden="true"><g id="burst"></g><g id="chip" opacity="0"><path id="chipLn" stroke="#fff" stroke-width="1.2" fill="none"/><g id="chipB"><rect x="-28" y="-12" width="56" height="24" rx="12" fill="#fff"/><circle id="chipDot" cx="-14" cy="0" r="3.8" fill="#000"/><text x="8" y="5" font-size="12.5" font-weight="800" fill="#000" text-anchor="middle" font-family="Sarabun">คุณ</text></g></g></svg>`;
+ bld.innerHTML=`<div id="rkbg" class="rk-layer">${px(bgSVG())}</div>${px(dsvg)}<div id="rkfg" class="rk-layer" aria-hidden="true">${px(floors)}</div><div id="rkov" class="rk-layer">${px(ov)}${px(ch)}</div>`+NAME.map((n,i)=>`<div class="rk-dim" id="rkdm${i}" style="top:${FT(i)}px;height:${IH}px"></div>`).join('')+NAME.map((n,i)=>`<div class="rk-tag${i>=5?' rk-lt':''}" id="rktg${i}" style="top:${FT(i)+10}px"><i>${String(i+1).padStart(2,'0')}</i><div><b id="rktn${i}">${n}</b><span>${SUB[i]}</span></div></div>`).join('');
  bgEl=$('bg');
  const gear=(g,r,n)=>{let d='';for(let i=0;i<n*2;i++){const a0=i*Math.PI/n,a1=(i+1)*Math.PI/n,rr=i%2?r:r+5;d+=(i?'L':'M')+f(Math.cos(a0+.08)*rr)+' '+f(Math.sin(a0+.08)*rr)+'L'+f(Math.cos(a1-.08)*rr)+' '+f(Math.sin(a1-.08)*rr)}g.innerHTML=`<path d="${d}Z" fill="#262626" stroke="#6A6A6A" stroke-width=".8"/><circle r="${r*.62}" fill="none" stroke="#3A3A3A"/><circle r="${r*.3}" fill="#111" stroke="#6A6A6A"/>`};
  gear($('g1'),20,11);gear($('g2'),13,8);
@@ -964,7 +965,7 @@ function build(){
  for(let i=0;i<10;i++){const c=document.createElementNS(NS,'circle');c.setAttribute('r',.7);c.setAttribute('fill','#fff');$('dust1').appendChild(c);dust.push({c,x:140+Math.random()*110,y:40+Math.random()*100,s:.2+Math.random()*.5,p:Math.random()*6})}
  const q=s=>[...bld.querySelectorAll(s)];sways=q('.rk-sway');cloths=q('.rk-cloth');stars=q('.rk-star');bws=q('.rk-bw,.rk-ew');palms=q('.rk-palm');
  const stop=()=>{if(intro&&!intro.lock)endIntro(true)};sec.addEventListener('touchstart',stop,{passive:true});sec.addEventListener('wheel',stop,{passive:true});
- addEventListener('resize',size);size();built=true;forceAll=true;step(0);forceAll=false;lastA=-1;makeSnaps();
+ addEventListener('resize',size);size();built=true;fgEl=$('fg');poses();forceAll=true;step(0);forceAll=false;lastA=-1;makeSnaps();
 }
 function size(){k=sec.clientWidth/W;bld.style.transform=`scale(${k})`;wrap.style.height=`calc(env(safe-area-inset-top) + 66px + ${(SH*k).toFixed(1)}px)`}
 let camY=0;const view=()=>{const top=bld.offsetTop;return{y:((intro?camY:sec.scrollTop)-top)/k,h:sec.clientHeight/k,top}};
@@ -972,7 +973,7 @@ const tgt=i=>{const v=view();return cl(v.top+(FT(i)+FH/2)*k-.44*sec.clientHeight
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, easeOut=t=>1-Math.pow(1-t,3);
 const fmtB=v=>Math.round(v).toLocaleString('en-US');
 function data(M){
- nw=M.nw;if(!isFinite(nw))return;let fl=0;for(let i=0;i<NF;i++)if(nw>=TH[i])fl=i;floor=fl;
+ nw=M.nw;if(!isFinite(nw))return;let fl=0;for(let i=0;i<NF;i++)if(nw>=TH[i])fl=i;floor=fl;{const c=document.getElementById('rkchipSvg');if(c){c.style.top=FT(fl)+'px';c.setAttribute('viewBox',`0 ${FT(fl)} ${W} ${FH}`)}}
  document.getElementById('rkFl').textContent=fl+1;
  for(let i=0;i<NF;i++){const t=document.getElementById('rktg'+i);t.classList.toggle('rk-me',i===fl);document.getElementById('rktn'+i).textContent=NAME[i]+(i===fl?' · คุณอยู่ที่นี่':'')}
  const nx=fl+1, gtEl=document.getElementById('rkGt');
@@ -1003,90 +1004,109 @@ function loop0(){if(loopOn)return;loopOn=true;if(!T0)T0=Date.now();requestAnimat
 function loop(now){if(document.hidden||cur!==RIDX){loopOn=false;return}step(Math.max(0,(Date.now()-T0)/1000));requestAnimationFrame(loop)}
 function upCard(t){let el=document.getElementById('rkUp');if(!el){el=document.createElement('div');el.id='rkUp';el.className='rk-up';document.getElementById('app').appendChild(el)}
  el.innerHTML=`<div class="rk-upc"><span>ขึ้นชั้นแล้ว</span><b class="num">${String(floor+1).padStart(2,'0')}</b><em>${NAME[floor]}</em></div>`;upAt=t}
+// Fast frame helpers: look elements up once, and only touch the DOM when a value really changes.
+const EL={},G=id=>EL[id]||(EL[id]=$(id));
+const sa=(e,a,v)=>{if(typeof e==='string')e=G(e);if(!e)return;const q='_'+a;if(e[q]!==v){e[q]=v;e.setAttribute(a,v)}};
+const ss=(e,p,v)=>{const q='__'+p;if(e[q]!==v){e[q]=v;e.style[p]=v}};
+const TAU=Math.PI*2,LIB={},RP=[];let water=[],ripples=[],dlegs=[],gsh,useR={};
+// Every moving person gets a flip-book of poses drawn once; each frame only switches which page is shown.
+function lib(host,name,id,n,period,fn){if(!host)return;const base=PEOPLE[id]||{};let h='';for(let i=0;i<n;i++){h+=`<g${i?' style="display:none"':''}>${px(body(Object.assign({},base,fn(i/n*period))))}</g>`}host.innerHTML=h;LIB[name]={n,period,kids:[...host.children],cur:0}}
+function poses(){
+ const runO={top:'#ECECEC',bottom:'#2E2E2E',hair:'short',skin:'#B8B8B8',tie:'#3A3A3A',collar:'#BDBDBD',belt:1};PEOPLE.run=runO;
+ const pb=id=>{const g=G(id);return g&&g.querySelector('.rk-pb')};
+ lib(G('runner'),'run','run',36,TAU,ph=>{const g=gait(ph,38,70),s=Math.sin(ph);return{legs:g.legs,arms:{b:[-34*s,-34*s+95],f:[34*s,34*s+95]}}});
+ lib(pb('wk'),'wk','wk',16,TAU,th=>({arms:{b:[62,108+Math.sin(th)*7],f:[72,98+Math.sin(th+1.7)*7]}}));
+ lib(pb('kid5'),'kid','kid5',24,TAU,kp=>({legs:{b:[78+Math.sin(kp)*26,Math.sin(kp)*18-6],f:[78-Math.sin(kp)*26,-Math.sin(kp)*18-6]}}));
+ lib(pb('dad5'),'dad','dad5',24,TAU,th=>{const c=Math.sin(th);return{arms:{b:[-8,-2],f:[64+c*8,78+c*10]}}});
+ lib(pb('m6'),'m6','m6',40,TAU,p=>{const g=gait(p,19,36);return{legs:g.legs,arms:g.arms}});
+ lib(pb('w6'),'w6','w6',40,TAU,p=>{const g=gait(p+.9,17,32);return{legs:g.legs,arms:{b:g.arms.b,f:[10,30]}}});
+ lib(pb('son8'),'son','son8',24,Math.PI,th=>{const bb=Math.abs(Math.sin(th));return{arms:{b:[-10,-4],f:[60-bb*30,100-bb*40]}}});
+ const NSm=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e};
+ const wp=G('f5water');for(let i=0;i<10;i++)water.push(NSm('circle',{r:1,fill:'#fff'},wp));
+ const pp=G('f7pool');for(let i=0;i<9;i++)ripples.push(NSm('path',{d:'M0 0q3 -1.6 6 0t6 0',stroke:'#fff','stroke-width':.9,fill:'none'},pp));
+ const dp=G('dlegs');[-4,-2,4,6].forEach(x=>dlegs.push(NSm('path',{stroke:'#2A2A2A','stroke-width':1.7,'stroke-linecap':'round',d:`M${x} -5 l0 5`},dp)));dlegs.forEach((p,i)=>p._x=[-4,-2,4,6][i]);
+ gsh=NSm('path',{d:'M0 0 l10 0 l-14 52 l-10 0z',fill:'#fff',opacity:0},G('gshine'));
+ // rail table for the coins
+ for(let i=0;i<=400;i++){const p=rail.getPointAtLength(RL*i/400);RP.push([p.x,p.y])}
+}
+const pose=(name,ph)=>{const L=LIB[name];if(!L)return;const i=Math.floor((((ph%L.period)+L.period)%L.period)/L.period*L.n)%L.n;if(i!==L.cur){L.kids[L.cur].style.display='none';L.kids[i].style.display='';L.cur=i}};
+const railAt=q=>{const x=q*400,i=Math.min(399,Math.floor(x)),r=x-i,a=RP[i],b=RP[i+1];return[a[0]+(b[0]-a[0])*r,a[1]+(b[1]-a[1])*r]};
 function step(t){
  let glide=false;if(intro){const u=cl((t-intro.t0)/intro.d,0,1);camY=intro.a+(intro.b-intro.a)*ease(u);sec.scrollTop=camY;glide=t>=intro.t0;
   if(u>=1){const kd=intro.kind;endIntro(false);if(kd==='up'){burstAt=t;upCard(t)}chipAt=t+(kd==='up'?.2:0);barAt=t;glide=false}}
  if(glide!==glideOn){glideOn=glide;if(snapReady){fgEl.style.visibility=glide?'hidden':'';snapsEl.style.visibility=glide?'visible':'hidden'}}
  else if(chipAt<0&&shown[floor]!=null){chipAt=t;barAt=t}
- {const g=document.getElementById('rkGt');g.style.width=(barAt<0?0:(+g.dataset.w||0)*easeOut(cl((t-barAt)/1.4,0,1))).toFixed(2)+'%'}
+ {const g=G('Gt')||document.getElementById('rkGt');ss(g,'width',(barAt<0?0:(+g.dataset.w||0)*easeOut(cl((t-barAt)/1.4,0,1))).toFixed(1)+'%')}
  if(upAt>=0){const el=document.getElementById('rkUp'),u=(t-upAt)/3.4;if(u>=1){el.style.opacity=0;upAt=-1}else{const o=u<.12?u/.12:u>.8?(1-u)/.2:1,sc=u<.12?.86+.17*(u/.12):u<.2?1.03-.03*((u-.12)/.08):1;el.style.opacity=o.toFixed(3);el.style.transform=`scale(${sc.toFixed(3)})`}}
  const v=view(),vis=i=>forceAll||(FT(i)<v.y+v.h&&FT(i)+FH>v.y);
- bgEl.style.transform=`translateY(${(Math.max(0,v.y)*PAR).toFixed(1)}px)`;
- for(let i=0;i<NF;i++){const c=FT(i)+FH/2-v.y;if(shown[i]==null&&c>30&&c<v.h-190/k)shown[i]=t;const s=shown[i],e=s==null?0:easeOut(cl((t-s)/.7,0,1)),tg=document.getElementById('rktg'+i),q=s==null?0:cl((t-s-.15)/.5,0,1);
-  tg.style.opacity=q.toFixed(3);tg.style.transform=`translateY(${(6*(1-easeOut(q))).toFixed(2)}px)`;document.getElementById('rkdm'+i).style.opacity=(.75*(1-e)).toFixed(3)}
+ 
+ for(let i=0;i<NF;i++){const c=FT(i)+FH/2-v.y;if(shown[i]==null&&c>30&&c<v.h-190/k)shown[i]=t;const s0=shown[i],e=s0==null?0:easeOut(cl((t-s0)/.7,0,1)),q=s0==null?0:cl((t-s0-.15)/.5,0,1),tg=G('tg'+i);
+  ss(tg,'opacity',q.toFixed(2));ss(tg,'transform',`translateY(${(6*(1-easeOut(q))).toFixed(1)}px)`);ss(G('dm'+i),'opacity',(.75*(1-e)).toFixed(2))}
  // chip
  {const [ax0,ay]=ANC[floor];const ax=floor===5?(62+(t*10)%170):ax0,gy=FT(floor)+ay,right=ax<250,bx=right?ax+38:ax-38,by=gy-30;
   const ck=chipAt<0?0:cl((t-chipAt)/.45,0,1),pop=ck<1?1+.25*Math.sin(ck*Math.PI):1;
-  set('chip','opacity',ck.toFixed(2));set('chipB','transform',`translate(${f(bx)} ${f(by)}) scale(${pop.toFixed(3)})`);set('chipLn','d',`M${f(bx+(right?-16:16))} ${f(by+12)} L${f(ax+(right?4:-4))} ${f(gy-4)}`);set('chipDot','opacity',f(.35+.65*Math.abs(Math.sin(t*2.6))))}
+  sa('chip','opacity',ck.toFixed(2));sa('chipB','transform',`translate(${f(bx)} ${f(by)}) scale(${pop.toFixed(3)})`);sa('chipLn','d',`M${f(bx+(right?-16:16))} ${f(by+12)} L${f(ax+(right?4:-4))} ${f(gy-4)}`);sa('chipDot','opacity',(.35+.65*Math.abs(Math.sin(t*2.6))).toFixed(2))}
  // level-up burst
- if(burstAt>=0){const b=t-burstAt;set('flash'+floor,'opacity',f(cl(.55*(1-b/1.2),0,.55)));
-  if(b<2.6){const [ax0,ay]=ANC[floor],ax=floor===5?140:ax0,cx=ax,cy=FT(floor)+ay;let s='';for(let i=0;i<26;i++){const a=i/26*Math.PI*2+i,sp=40+(i*37%50),x=cx+Math.cos(a)*sp*b,y=cy+Math.sin(a)*sp*b-30*b+60*b*b;s+=`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(.6+3*Math.abs(Math.cos(t*8+i)))}" ry="3.4" fill="url(#rkcoinG)" opacity="${f(cl(1-b/2.6,0,1))}"/>`}$('burst').innerHTML=s}
-  else{$('burst').innerHTML='';burstAt=-1}}
- const amb=!glide&&t-lastA>=1/30;if(amb){lastA=t;
- // F1
- if(vis(0)){const flick=(Math.sin(t*37)>.97||Math.sin(t*11.3)>.995)?.45:1;set('f1glow','opacity',flick);set('f1fan','transform',`rotate(${(t*1100)%360})`);
-  set('f1steam','transform',`translate(${f(Math.sin(t*2)*1.5)} ${f(-(t*5)%5)})`);
-  cloths.forEach((c,i)=>c.setAttribute('transform',`translate(${c.dataset.x} ${c.dataset.y}) rotate(${f(Math.sin(t*1.3+i*1.7)*4)})`));
-  dust.forEach(d=>{d.c.setAttribute('cx',f(d.x+Math.sin(t*d.s+d.p)*8));d.c.setAttribute('cy',f(d.y+Math.cos(t*d.s*.7+d.p)*6));d.c.setAttribute('opacity',f((.25+.25*Math.sin(t+d.p))*flick))})}
- // F2
- if(vis(1)){const ph=t*9.4;set('spokes','transform',`rotate(${f(-t*150%360)})`);const g=gait(ph,38,70);
-  $('runner').innerHTML=px(body({top:'#ECECEC',bottom:'#2E2E2E',hair:'short',skin:'#B8B8B8',tie:'#3A3A3A',collar:'#BDBDBD',belt:1,legs:g.legs,arms:{b:[-34*Math.sin(ph),-34*Math.sin(ph)+95],f:[34*Math.sin(ph),34*Math.sin(ph)+95]}}));
-  set('runner','transform',`translate(204 ${f(150.5-2.6*Math.abs(Math.cos(ph)))}) rotate(16 0 -27) scale(1.32)`);
-  const sw=(t*1.3)%1;set('sweat','cx',f(214+sw*16));set('sweat','cy',f(84+sw*26));set('sweat','opacity',f((1-sw)*.9));
-  set('g1','transform',`rotate(${f(t*72)})`);set('g2','transform',`rotate(${f(-t*112)})`);
-  const day=(t*.9)%1,mins=510+Math.floor(day*540);$('clk').textContent=`${String(Math.floor(mins/60)).padStart(2,'0')}:${String(mins%60).padStart(2,'0')}`;set('clkbar','width',f(66*day))}
- // F3
- if(vis(2)){set('f3scr','opacity',f(.85+.1*Math.sin(t*3)+(Math.sin(t*23)>.96?.1:0)));set('f3steam','transform',`translate(${f(Math.sin(t*2)*1.5)} ${f(-(t*5)%5)})`);
-  const tp=Math.sin(t*17),tp2=Math.sin(t*17+1.7);repose('wk',{arms:{b:[62,108+tp*7],f:[72,98+tp2*7]}});set('f3cone','opacity',f(.5+.06*Math.sin(t*3)))}
- // F4
- if(vis(3)){const fl=.65+.2*Math.sin(t*4.7)+.12*Math.sin(t*13.3);set('f4tv','opacity',f(fl));set('f4glow','opacity',f(fl*.7));set('curtain','transform',`translate(${f(Math.sin(t*.9)*2)} 0) skewX(${f(Math.sin(t*.9)*1.5)})`)}
- // F5
- if(vis(4)){const lap=(t*22)%240,dir=lap<120,kx=dir?24+lap*.6:24+(240-lap)*.6;set('kidbike','transform',`translate(${f(kx)} 160) scale(${dir?1:-1} 1)`);
-  const kp=t*6.5;repose('kid5',{legs:{b:[78+Math.sin(kp)*26,Math.sin(kp)*18-6],f:[78-Math.sin(kp)*26,-Math.sin(kp)*18-6]}});set('bw1','transform',`rotate(${f(t*300)} -9 -5.5)`);
-  const scrub=Math.sin(t*3);repose('dad5',{arms:{b:[-8,-2],f:[64+scrub*8,78+scrub*10]}});
-  let wd='';for(let i=0;i<10;i++){const q=((t*1.5)+i/10)%1,x=208-q*30,y=124-Math.sin(q*Math.PI)*12+q*8;wd+=`<circle cx="${f(x)}" cy="${f(y)}" r="${f(1.3-q*.6)}" fill="#fff" opacity="${f(.9-q*.7)}"/>`}$('f5water').innerHTML=wd}
- // F6
- if(vis(5)){const wx=(t*10)%170,p6=t*5.8,g6=gait(p6,19,36),g6b=gait(p6+.9,17,32);
-  repose('m6',{legs:g6.legs,arms:g6.arms},`translate(0 ${f(g6.bob)}) scale(1 1)`);repose('w6',{legs:g6b.legs,arms:{b:g6b.arms.b,f:[10,30]}},`translate(16 ${f(g6b.bob)}) scale(.96 .96)`);
-  set('walk6','transform',`translate(${f(62+wx)} 160)`);set('tail','transform',`rotate(${f(Math.sin(t*15)*22)} -7 -9)`);
-  const dl=Math.sin(t*11.6);$('dlegs').innerHTML=[[-4,dl],[-2,-dl],[4,-dl],[6,dl]].map(([x,a])=>`<path d="M${x} -5 l${f(a*2.4)} 5" stroke="#2A2A2A" stroke-width="1.7" stroke-linecap="round"/>`).join('')}
- sways.forEach((s,i)=>s.setAttribute('transform',`rotate(${f(Math.sin(t*1.1+i)*1.6)} ${s.dataset.x} ${s.dataset.y})`));
- // F7
- if(vis(6)){palms.forEach(p=>p.setAttribute('transform',`rotate(${f(Math.sin(t*1.2)*2.4)} 304 74)`));
-  let pw='';for(let i=0;i<9;i++){const x=98+((i*19+t*9)%156);pw+=`<path d="M${f(x)} ${152+(i%3)*2.6} q3 -1.6 6 0 t6 0" stroke="#fff" stroke-width=".9" fill="none" opacity="${f(.45+.35*Math.sin(t*2+i))}"/>`}$('f7pool').innerHTML=pw;
-  const bow=Math.max(0,Math.sin(t*.8));repose('maid',{},`translate(254 160) rotate(${f(bow*4)} 0 -27) scale(.98 .98)`)}
- // F8
- if(vis(7)){const bb=Math.abs(Math.sin(t*3.1));set('ball','cy',f(156-bb*14));set('ballSh','rx',f(4-bb*1.6));repose('son8',{arms:{b:[-10,-4],f:[60-bb*30,100-bb*40]}});
-  set('rays','transform',`translate(306 34) rotate(${f(t*3)})`);set('beacon','opacity',(t%1.6)<.25?1:.25);
-  set('towerSheen','x',f(222+((t*14)%90)-20));set('towerSheen','opacity',f(.18*Math.sin(cl(((t*14)%90)/50,0,1)*Math.PI)));
-  const gs=(t*.35)%1;$('gshine').innerHTML=gs<.4?`<path d="M${f(236+gs/.4*90)} 104 l10 0 l-14 52 l-10 0z" fill="#fff" opacity="${f(.22*Math.sin(gs/.4*Math.PI))}"/>`:'';
-  birds.forEach((b,i)=>{const bx=((t*16+i*60)%470)-40,by=FT(7)+30+i*10+Math.sin(t*.8+i)*4,fl=Math.sin(t*9+i*2)*3.2;b.setAttribute('d',`M${f(bx-5)} ${f(by-fl)} Q${f(bx-2)} ${f(by-1)} ${f(bx)} ${f(by+.8)} Q${f(bx+2)} ${f(by-1)} ${f(bx+5)} ${f(by-fl)}`)});
-  const n=Math.min(pile.length,Math.floor(t*.05*16*.45));pile.forEach((c,i)=>c.setAttribute('opacity',i<n?1:0))}
- if(Math.sin(t*7)>.98){const e=bws[Math.floor(Math.abs(Math.sin(t*99.1))*bws.length)];if(e)e.style.opacity=e.style.opacity==='0.1'?'':'0.1'}
- stars.forEach((s,i)=>{if(i%3===0)s.setAttribute('opacity',f(.25+.3*Math.abs(Math.sin(t*.8+i))))});
- set('clouds','transform',`translate(${f((t*3)%60-30)} 0)`);
- coins.forEach((c,i)=>{const q=((t*.05)+i/16)%1,p=rail.getPointAtLength(RL*q),o=f(Math.min(1,q*14,(1-q)*14));c.setAttribute('cx',f(p.x));c.setAttribute('cy',f(p.y));c.setAttribute('rx',f(.6+3.4*Math.abs(Math.cos(t*4+i))));c.setAttribute('opacity',o);halos[i].setAttribute('cx',f(p.x));halos[i].setAttribute('cy',f(p.y));halos[i].setAttribute('opacity',o)});
- set('railDash','stroke-dashoffset',f(-t*16));}
-
+ if(burstAt>=0){const b=t-burstAt;sa('flash'+floor,'opacity',f(cl(.55*(1-b/1.2),0,.55)));
+  if(b<2.6){const [ax0,ay]=ANC[floor],ax=floor===5?140:ax0,cx=ax,cy=FT(floor)+ay;let s='';for(let i=0;i<26;i++){const a=i/26*Math.PI*2+i,sp=40+(i*37%50),x=cx+Math.cos(a)*sp*b,y=cy+Math.sin(a)*sp*b-30*b+60*b*b;s+=`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(.6+3*Math.abs(Math.cos(t*8+i)))}" ry="3.4" fill="url(#rkcoinG)" opacity="${f(cl(1-b/2.6,0,1))}"/>`}G('burst').innerHTML=s}
+  else{G('burst').innerHTML='';burstAt=-1}}
+ // one steady 60 fps for the living scene (every other frame on 120 Hz screens); paused while the camera glides
+ const amb=!glide&&(forceAll||t-lastA>=1/66);if(!amb)return;lastA=t;const slow=forceAll||t-lastS>=1/20;if(slow)lastS=t;
+ if(vis(0)&&slow){const flick=(Math.sin(t*37)>.97||Math.sin(t*11.3)>.995)?.45:1;sa('f1glow','opacity',flick);sa('f1fan','transform',`rotate(${((t*1100)%360).toFixed(0)})`);
+  sa('f1steam','transform',`translate(${f(Math.sin(t*2)*1.5)} ${f(-(t*5)%5)})`);
+  cloths.forEach((c,i)=>sa(c,'transform',`translate(${c.dataset.x} ${c.dataset.y}) rotate(${f(Math.sin(t*1.3+i*1.7)*4)})`));
+  dust.forEach(d=>{sa(d.c,'cx',f(d.x+Math.sin(t*d.s+d.p)*8));sa(d.c,'cy',f(d.y+Math.cos(t*d.s*.7+d.p)*6));sa(d.c,'opacity',((.25+.25*Math.sin(t+d.p))*flick).toFixed(2))})}
+ if(vis(1)){const ph=t*9.4;sa('spokes','transform',`rotate(${f(-t*150%360)})`);pose('run',ph);
+  sa('runner','transform',`translate(204 ${f(150.5-2.6*Math.abs(Math.cos(ph)))}) rotate(16 0 -27) scale(1.32)`);
+  const sw=(t*1.3)%1;sa('sweat','cx',f(214+sw*16));sa('sweat','cy',f(84+sw*26));sa('sweat','opacity',((1-sw)*.9).toFixed(2));
+  sa('g1','transform',`rotate(${f(t*72)})`);sa('g2','transform',`rotate(${f(-t*112)})`);
+  const day=(t*.9)%1,mins=510+Math.floor(day*540),tx=`${String(Math.floor(mins/60)).padStart(2,'0')}:${String(mins%60).padStart(2,'0')}`,ce=G('clk');if(ce._t!==tx){ce._t=tx;ce.textContent=tx}sa('clkbar','width',f(66*day))}
+ if(vis(2)){pose('wk',t*17);if(slow){sa('f3scr','opacity',(.85+.1*Math.sin(t*3)+(Math.sin(t*23)>.96?.1:0)).toFixed(2));sa('f3steam','transform',`translate(${f(Math.sin(t*2)*1.5)} ${f(-(t*5)%5)})`);sa('f3cone','opacity',(.5+.06*Math.sin(t*3)).toFixed(2))}}
+ if(vis(3)&&slow){const fl=.65+.2*Math.sin(t*4.7)+.12*Math.sin(t*13.3);sa('f4tv','opacity',fl.toFixed(2));sa('f4glow','opacity',(fl*.7).toFixed(2));sa('curtain','transform',`translate(${f(Math.sin(t*.9)*2)} 0) skewX(${f(Math.sin(t*.9)*1.5)})`)}
+ if(vis(4)){const lap=(t*22)%240,dir=lap<120,kx=dir?24+lap*.6:24+(240-lap)*.6;sa('kidbike','transform',`translate(${f(kx)} 160) scale(${dir?1:-1} 1)`);
+  pose('kid',t*6.5);sa('bw1','transform',`rotate(${f(t*300%360)} -9 -5.5)`);pose('dad',t*3);
+  water.forEach((c,i)=>{const q=((t*1.5)+i/10)%1;sa(c,'cx',f(208-q*30));sa(c,'cy',f(124-Math.sin(q*Math.PI)*12+q*8));sa(c,'r',f(1.3-q*.6));sa(c,'opacity',(.9-q*.7).toFixed(2))})}
+ if(vis(5)){const wx=(t*10)%170,p6=t*5.8;pose('m6',p6);pose('w6',p6);
+  sa('m6','transform',`translate(0 ${f(-1.3*Math.cos(2*p6))})`);sa('w6','transform',`translate(16 ${f(-1.3*Math.cos(2*(p6+.9)))}) scale(.96 .96)`);
+  sa('walk6','transform',`translate(${f(62+wx)} 160)`);sa('tail','transform',`rotate(${f(Math.sin(t*15)*22)} -7 -9)`);
+  const dl=Math.sin(t*11.6);dlegs.forEach((p,i)=>sa(p,'d',`M${p._x} -5 l${f((i===0||i===3?dl:-dl)*2.4)} 5`))}
+ if(slow)sways.forEach((s0,i)=>sa(s0,'transform',`rotate(${f(Math.sin(t*1.1+i)*1.6)} ${s0.dataset.x} ${s0.dataset.y})`));
+ if(vis(6)){if(slow)palms.forEach(p=>sa(p,'transform',`rotate(${f(Math.sin(t*1.2)*2.4)} 304 74)`));
+  ripples.forEach((p,i)=>{sa(p,'transform',`translate(${f(98+((i*19+t*9)%156))} ${152+(i%3)*2.6})`);sa(p,'opacity',(.45+.35*Math.sin(t*2+i)).toFixed(2))});
+  sa('maid','transform',`translate(254 160) rotate(${f(Math.max(0,Math.sin(t*.8))*4)} 0 -27) scale(.98 .98)`)}
+ if(vis(7)){const bb=Math.abs(Math.sin(t*3.1));sa('ball','cy',f(156-bb*14));sa('ballSh','rx',f(4-bb*1.6));pose('son',t*3.1);
+  if(slow){sa('rays','transform',`translate(306 34) rotate(${f(t*3%360)})`);sa('beacon','opacity',(t%1.6)<.25?1:.25);
+  sa('towerSheen','x',f(222+((t*14)%90)-20));sa('towerSheen','opacity',(.18*Math.sin(cl(((t*14)%90)/50,0,1)*Math.PI)).toFixed(3))}
+  const gs=(t*.35)%1;sa(gsh,'transform',`translate(${f(236+Math.min(gs,.4)/.4*90)} 104)`);sa(gsh,'opacity',gs<.4?(.22*Math.sin(gs/.4*Math.PI)).toFixed(3):'0');
+  birds.forEach((b,i)=>{const bx=((t*16+i*60)%470)-40,by=FT(7)+30+i*10+Math.sin(t*.8+i)*4,fl=Math.sin(t*9+i*2)*3.2;sa(b,'d',`M${f(bx-5)} ${f(by-fl)} Q${f(bx-2)} ${f(by-1)} ${f(bx)} ${f(by+.8)} Q${f(bx+2)} ${f(by-1)} ${f(bx+5)} ${f(by-fl)}`)});
+  const n=Math.min(pile.length,Math.floor(t*.05*16*.45));pile.forEach((c,i)=>sa(c,'opacity',i<n?'1':'0'))}
+ if(Math.sin(t*7)>.98){const e=bws[Math.floor(Math.abs(Math.sin(t*99.1))*bws.length)];if(e&&e.isConnected)e.style.opacity=e.style.opacity==='0.1'?'':'0.1'}
+ coins.forEach((c,i)=>{const q=((t*.05)+i/16)%1,p=railAt(q),o=Math.min(1,q*14,(1-q)*14).toFixed(2);sa(c,'cx',f(p[0]));sa(c,'cy',f(p[1]));sa(c,'rx',f(.6+3.4*Math.abs(Math.cos(t*4+i))));sa(c,'opacity',o);sa(halos[i],'cx',f(p[0]));sa(halos[i],'cy',f(p[1]));sa(halos[i],'opacity',o)});
+ sa('railDash','stroke-dashoffset',f(-t*16));
 }
 
 // Pictures of the scene: while the camera glides, plain images scroll instead of the live drawing, so the phone only moves bitmaps.
-async function raster(svg,vb,w,h,scale,type){
- const src=new XMLSerializer().serializeToString(svg).replace(/^<svg[^>]*>/,`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${vb}">`);
+async function rasterSrc(src,w,h,scale,type){
  const u=URL.createObjectURL(new Blob([src],{type:'image/svg+xml'}));
  const im=new Image();im.src=u;await im.decode();
  try{const c=document.createElement('canvas');c.width=Math.round(w*scale);c.height=Math.round(h*scale);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   const bl=await new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(),type,.9));URL.revokeObjectURL(u);return URL.createObjectURL(bl)}catch(e){return u}
 }
+const XS=()=>new XMLSerializer();
 async function makeSnaps(){
  try{
-  const dpr=Math.min(3,devicePixelRatio||2),sc=k*dpr;
+  const dpr=Math.min(3,devicePixelRatio||2),sc=k*dpr,xs=XS();
   const bsvg=bgEl.querySelector('svg');
-  const bu=await raster(bsvg,`0 0 ${W} 1720`,W,1720,k*Math.min(2,dpr),'image/jpeg');
+  const bsrc=xs.serializeToString(bsvg).replace(/^<svg[^>]*>/,`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="1720" viewBox="0 0 ${W} 1720">`);
+  const bu=await rasterSrc(bsrc,W,1720,k*Math.min(2,dpr),'image/jpeg');
   const bi=new Image();bi.src=bu;bi.width=W;bi.height=1720;bi.alt='';bi.style.display='block';await bi.decode();bsvg.replaceWith(bi);
-  fgEl=$('fg');const fsvg=fgEl.querySelector('svg');
+  const defsH=xs.serializeToString(document.querySelector('#rkBld > svg[width="0"] defs'));
+  const fls=[...fgEl.querySelectorAll('svg.rk-fl')];
   snapsEl=document.createElement('div');snapsEl.className='rk-layer';snapsEl.style.visibility='hidden';
-  for(let i=0;i<NF;i++){const u=await raster(fsvg,`0 ${FT(i)} ${W} ${FH}`,W,FH,sc,'image/png');const im=new Image();im.src=u;im.alt='';Object.assign(im.style,{position:'absolute',left:0,top:FT(i)+'px',width:W+'px',height:FH+'px'});await im.decode();snapsEl.appendChild(im)}
+  for(let i=0;i<NF;i++){const sv=fls[i];let inner='';for(const c of sv.childNodes)inner+=xs.serializeToString(c);
+   inner=inner.replace(/<use[^>]*href="#(rkP_[^"]+)"[^>]*\/?>(<\/use>)?/g,(m,id)=>{const g=document.getElementById(id);return g?g.innerHTML:''});
+   const src=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${FH}" viewBox="0 0 ${W} ${FH}">${defsH}${inner}</svg>`;
+   const u=await rasterSrc(src,W,FH,sc,'image/png');const im=new Image();im.src=u;im.alt='';Object.assign(im.style,{position:'absolute',left:0,top:FT(i)+'px',width:W+'px',height:FH+'px'});await im.decode();snapsEl.appendChild(im)}
   fgEl.after(snapsEl);snapReady=true;
  }catch(e){snapReady=false}
 }
@@ -1120,7 +1140,7 @@ addEventListener('resize',()=>go(cur,false));
 
 /* ---------- data (Google Apps Script endpoint) ---------- */
 function status(msg,btn){const s=$('status');s.textContent='';if(!msg){s.classList.remove('on');return}const p=document.createElement('div');p.textContent=msg;s.appendChild(p);if(btn){const b=document.createElement('button');b.className='btn';b.type='button';b.textContent=btn.t;b.onclick=btn.f;s.appendChild(b)}s.classList.add('on')}
-function fresh(t){if(!t)return;const d=new Date(t);set('fresh',`ข้อมูลจากชีต ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} น. · แตะเพื่ออัปเดต · v18`)}
+function fresh(t){if(!t)return;const d=new Date(t);set('fresh',`ข้อมูลจากชีต ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} น. · แตะเพื่ออัปเดต · v19`)}
 const KEY='c1.src';
 const pick=t=>{t=decodeURIComponent(String(t||'')).trim();const m=t.match(/macros\/s\/([A-Za-z0-9_-]{30,})/)||t.match(/#([A-Za-z0-9_-]{30,})/)||t.match(/^([A-Za-z0-9_-]{30,})$/);return m?m[1]:null};
 {const h=pick(location.hash);if(h)store.set(KEY,h)}
